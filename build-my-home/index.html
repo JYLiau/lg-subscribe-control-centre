@@ -90,6 +90,11 @@
 #modal #selectionPreview{grid-row:2;grid-column:1/-1;margin:0}
 #modal #modalAdd{grid-row:3;grid-column:1/-1;margin:0;width:100%;align-self:end}
 </style>
+<style id="laundry-filter-style">
+.laundry-filter{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.laundry-filter[hidden]{display:none}
+.laundry-filter .cat{font-size:12px;padding:7px 10px;min-height:36px}
+</style>
 </head>
 <body>
 <header class="top">
@@ -128,6 +133,7 @@
         </select>
       </div>
       <div class="catrow" id="catRow"></div>
+      <div class="laundry-filter" id="laundryFilter" role="group" aria-label="Laundry type" hidden></div>
       <div class="year-filter" id="yearFilter" role="group" aria-label="Filter by subscription duration"></div>
       <div class="catalog-meta"><span id="catalogCount"></span></div>
       <div class="products" id="products"></div>
@@ -215,7 +221,7 @@
 </dialog>
 <div class="toast" id="toast"></div>
 
-<script src="./catalog.js?v=20261118-artcool"></script><script src="./app.js?v=20261128-existing-customer-flower"></script><script src="./image-lite-v2.js?v=20261009-images1"></script>
+<script src="./catalog.js?v=20261118-artcool"></script><script src="./app.js?v=20261128-laundry-types"></script><script src="./image-lite-v2.js?v=20261009-images1"></script>
 
 <nav class="page-scroll-controls" aria-label="Page navigation">
   <button id="pageScrollUp" type="button" aria-label="Back to top" title="Back to top" hidden><span aria-hidden="true">↑</span></button>
