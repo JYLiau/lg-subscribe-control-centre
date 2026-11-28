@@ -4,6 +4,14 @@ const SUPABASE_URL='https://jmnnesumjpkraugtzdkl.supabase.co';
 const SUPABASE_KEY='sb_publishable__CO_CJqvrVqG-LClfcD_Wg_CVdZZZU8';
 const DEFAULT_HALF9_PROMO={id:'half9',label:'50% OFF 9 bulan',type:'percent',value:50,months:9};
  const DEFAULT_COMBO10_PROMO={id:'combo10',label:'RM10 OFF combo',type:'fixed',value:10,months:null};
+const EXISTING_CUSTOMER_PROMO={
+  id:'existing10',label:'RM10 OFF for Existing Customers',
+  labelMs:'RM10 OFF untuk Pelanggan Sedia Ada',labelEn:'RM10 OFF for Existing Customers',labelZh:'旧客户 RM10 OFF',
+  descriptionMs:'Khas untuk pelanggan sedia ada. Diskaun RM10/bulan sepanjang pelan.',
+  descriptionEn:'For existing customers. RM10/month off throughout the plan.',
+  descriptionZh:'仅限旧客户。整个配套期间每月减 RM10。',
+  type:'fixed',value:10,months:null
+};
 const CATALOG=(window.LG_CATALOG||[]).map((p,i)=>{
   let promos=Array.isArray(p.promos)?p.promos.map(x=>x.id==='half9'?{...x,...DEFAULT_HALF9_PROMO,validFrom:null,validTo:null}:x):[];
   promos=promos.filter(x=>x.id!=='octevergreen');
@@ -13,6 +21,7 @@ const CATALOG=(window.LG_CATALOG||[]).map((p,i)=>{
   if(hasHalf12)promos=promos.filter(x=>x.id!=='half9');
   else if(!p.explicitPromosOnly&&!promos.some(x=>x.id==='half9'))promos.splice(Math.min(1,promos.length),0,{...DEFAULT_HALF9_PROMO});
   if(!p.explicitPromosOnly&&!promos.some(x=>x.id==='combo10'))promos.push({...DEFAULT_COMBO10_PROMO});
+  if(!p.explicitPromosOnly&&!promos.some(x=>x.id==='existing10'))promos.push({...EXISTING_CUSTOMER_PROMO});
   const outrightOptions=Array.isArray(p.outrightOptions)?p.outrightOptions.map(o=>({years:0,service:o.service||'Outright (No Service)',monthly:0,upfront:Number(o.price)||0,outright:true})):[];
   return {...p,promos,outrightOptions,order:i};
 });
@@ -735,7 +744,7 @@ function selectedCopywriting(){
     promoPrice(x.product,x.plan,x.promo,month,{comboActive:true,pairActive:true,specialComboActive:true,artcoolWasherBonus:isArtcoolWasherCombo(x,context)})*x.qty;
   const promo=promoObj(activeProduct,chosenPromo);
   let text=packageCopywriting([item],price,x=>promoLabel(promoObj(x.product,x.promo)),false);
-  if(['combo10','airpair15','tv15nov','rac15nov'].includes(promo.id))text+='\n\n'+promoDescription(promo);
+  if(['combo10','existing10','airpair15','tv15nov','rac15nov'].includes(promo.id))text+='\n\n'+promoDescription(promo);
   if(isArtcoolWasherCombo(item,context))text+='\n'+artcoolBonusText();
   return text;
 }
