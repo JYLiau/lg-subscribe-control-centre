@@ -5,8 +5,8 @@ const SUPABASE_KEY='sb_publishable__CO_CJqvrVqG-LClfcD_Wg_CVdZZZU8';
 const DEFAULT_HALF9_PROMO={id:'half9',label:'50% OFF 9 bulan',type:'percent',value:50,months:9};
  const DEFAULT_COMBO10_PROMO={id:'combo10',label:'RM10 OFF combo',type:'fixed',value:10,months:null};
 const EXISTING_CUSTOMER_PROMO={
-  id:'existing10',label:'RM10 OFF for Existing Customers',
-  labelMs:'RM10 OFF untuk Pelanggan Sedia Ada',labelEn:'RM10 OFF for Existing Customers',labelZh:'旧客户 RM10 OFF',
+  id:'existing10',label:'RM10 OFF for Existing Customers🌷',
+  labelMs:'RM10 OFF untuk Pelanggan Sedia Ada🌷',labelEn:'RM10 OFF for Existing Customers🌷',labelZh:'旧客户 RM10 OFF🌷',
   descriptionMs:'Khas untuk pelanggan sedia ada. Diskaun RM10/bulan sepanjang pelan.',
   descriptionEn:'For existing customers. RM10/month off throughout the plan.',
   descriptionZh:'仅限旧客户。整个配套期间每月减 RM10。',
