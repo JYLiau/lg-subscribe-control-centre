@@ -103,6 +103,16 @@
   .fridge-views[data-model="GN-F452PQAK"]{gap:4px}
 }
 </style>
+<style id="b312-spaced-views">
+.fridge-views[data-model="GN-B312PQJF"]{gap:12px}
+.pvisual .fridge-views[data-model="GN-B312PQJF"] .fridge-view img{--size:min(100cqh,145cqw);--iw:1.373832;--ih:1;--cy:0.5}
+.fridge-views[data-model="GN-B312PQJF"] .fridge-view:first-child img{--cx:0.376;clip-path:inset(0 60% 0 14%)}
+.fridge-views[data-model="GN-B312PQJF"] .fridge-view:last-child img{--cx:0.872;clip-path:inset(0 14% 0 41%)}
+@media(max-width:680px){
+.product:has(.fridge-views[data-model="GN-B312PQJF"]){grid-column:auto;min-width:0}
+.pvisual:has(.fridge-views[data-model="GN-B312PQJF"]){height:116px;padding:10px}
+}
+</style>
 </head>
 <body>
 <header class="top">
@@ -231,7 +241,7 @@
 </dialog>
 <div class="toast" id="toast"></div>
 
-<script src="./catalog.js?v=20261129-transparent-fridge"></script><script src="./app.js?v=20261129-fridge-types"></script><script src="./image-lite-v2.js?v=20261009-images1"></script>
+<script src="./catalog.js?v=20261129-fridge-gap"></script><script src="./app.js?v=20261129-fridge-types"></script><script src="./image-lite-v2.js?v=20261009-images1"></script>
 
 <nav class="page-scroll-controls" aria-label="Page navigation">
   <button id="pageScrollUp" type="button" aria-label="Back to top" title="Back to top" hidden><span aria-hidden="true">↑</span></button>
