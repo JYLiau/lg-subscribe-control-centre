@@ -226,7 +226,7 @@ function setLanguage(lang){
 }
 window.LG_I18N_T=(key,vars)=>tr(key,vars);window.LG_CURRENT_LANG=()=>currentLang;
 
-let activeCat='All',activeLaundryType='All',activeAirType='All',activeYears='All',cart=[],activeProduct=null,chosenPlan=null,chosenPromo='standard',submissionRows=null,activeComboPreset=null,comboDraft=[];
+let activeCat='All',activeLaundryType='All',activeAirType='All',activeFridgeType='All',activeYears='All',cart=[],activeProduct=null,chosenPlan=null,chosenPromo='standard',submissionRows=null,activeComboPreset=null,comboDraft=[];
 const $=id=>document.getElementById(id);
 const money=n=>'RM'+Math.max(0,Math.round(Number(n)||0)).toLocaleString('en-MY');
 const baseCode=s=>{
@@ -424,7 +424,20 @@ function renderAirFilters(){
   container.innerHTML=[{id:'All',label:tr('all')},...AIR_TYPES].map(type=>'<button type="button" class="cat '+(activeAirType===type.id?'active':'')+'" data-air="'+esc(type.id)+'" aria-pressed="'+(activeAirType===type.id)+'">'+esc(type.label)+'</button>').join('');
   container.querySelectorAll('button').forEach(b=>b.onclick=()=>{activeAirType=b.dataset.air;renderAirFilters();renderProducts();});
 }
-function renderCats(){const cats=['All',...new Set(CATALOG.map(x=>x.category))];$('catRow').innerHTML=cats.map(c=>'<button class="cat '+(c===activeCat?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c==='All'?tr('all'):categoryLabel(c))+'</button>').join('');$('catRow').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;activeLaundryType='All';activeAirType='All';renderCats();renderProducts();});renderYearFilters();renderLaundryFilters();renderAirFilters();}
+const FRIDGE_TYPES=['Top Freezer','Side-by-Side','Multi-Door','InstaView'];
+function fridgeType(product){
+  if(product.category!=='Fridge')return '';
+  return FRIDGE_TYPES.find(type=>product.name.toLowerCase().includes(type.toLowerCase()))||'';
+}
+function renderFridgeFilters(){
+  const container=$('fridgeFilter');
+  if(!container)return;
+  container.hidden=activeCat!=='Fridge';
+  if(container.hidden){container.innerHTML='';return;}
+  container.innerHTML=['All',...FRIDGE_TYPES].map(type=>'<button type="button" class="cat '+(activeFridgeType===type?'active':'')+'" data-fridge="'+esc(type)+'" aria-pressed="'+(activeFridgeType===type)+'">'+esc(type==='All'?tr('all'):type)+'</button>').join('');
+  container.querySelectorAll('button').forEach(b=>b.onclick=()=>{activeFridgeType=b.dataset.fridge;renderFridgeFilters();renderProducts();});
+}
+function renderCats(){const cats=['All',...new Set(CATALOG.map(x=>x.category))];$('catRow').innerHTML=cats.map(c=>'<button class="cat '+(c===activeCat?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c==='All'?tr('all'):categoryLabel(c))+'</button>').join('');$('catRow').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;activeLaundryType='All';activeAirType='All';activeFridgeType='All';renderCats();renderProducts();});renderYearFilters();renderLaundryFilters();renderAirFilters();renderFridgeFilters();}
 function malaysiaToday(){return new Date(Date.now()+8*60*60*1000).toISOString().slice(0,10);}
 function isUpcoming(p){return Boolean(p.availableFrom && malaysiaToday()<p.availableFrom);}
 function orderNotice(p){if(!p?.availableForOrder)return '';return tr(p.restockNoteUntil&&malaysiaToday()<=p.restockNoteUntil?'orderRestocking':'orderConfirm');}
@@ -432,7 +445,7 @@ function matchesProductSearch(product, query){
   const searchable = [product.code, product.name, product.category].join(' ').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
   return query.split(/\s+/).every(word=>searchable.includes(word.replace(/[^\p{L}\p{N}]/gu,'')));
 }
-function visibleProducts(){const q=($('search')?.value||'').trim().toLowerCase(),sort=$('sort')?.value||'featured';let rows=CATALOG.filter(p=>!p.hiddenFromCatalog&&!stopSubmission(p)&&(activeCat==='All'||p.category===activeCat)&&(activeCat!=='Aircond'||activeAirType==='All'||airType(p)===activeAirType)&&(activeCat!=='Laundry'||activeLaundryType==='All'||laundryType(p)===activeLaundryType)&&(activeYears==='All'||plansForYears(p).length>0)&&matchesProductSearch(p,q));if(sort==='price')rows.sort((a,b)=>minPrice(a)-minPrice(b));else if(sort==='model')rows.sort((a,b)=>a.code.localeCompare(b.code));else rows.sort((a,b)=>a.order-b.order);rows.sort((a,b)=>Number(isUpcoming(a))-Number(isUpcoming(b)));return rows;}
+function visibleProducts(){const q=($('search')?.value||'').trim().toLowerCase(),sort=$('sort')?.value||'featured';let rows=CATALOG.filter(p=>!p.hiddenFromCatalog&&!stopSubmission(p)&&(activeCat==='All'||p.category===activeCat)&&(activeCat!=='Fridge'||activeFridgeType==='All'||fridgeType(p)===activeFridgeType)&&(activeCat!=='Aircond'||activeAirType==='All'||airType(p)===activeAirType)&&(activeCat!=='Laundry'||activeLaundryType==='All'||laundryType(p)===activeLaundryType)&&(activeYears==='All'||plansForYears(p).length>0)&&matchesProductSearch(p,q));if(sort==='price')rows.sort((a,b)=>minPrice(a)-minPrice(b));else if(sort==='model')rows.sort((a,b)=>a.code.localeCompare(b.code));else rows.sort((a,b)=>a.order-b.order);rows.sort((a,b)=>Number(isUpcoming(a))-Number(isUpcoming(b)));return rows;}
 function renderProducts(){
  const rows=visibleProducts();
  $('catalogCount').textContent=rows.length+' '+tr('model');
