@@ -437,7 +437,26 @@ function renderFridgeFilters(){
   container.innerHTML=['All',...FRIDGE_TYPES].map(type=>'<button type="button" class="cat '+(activeFridgeType===type?'active':'')+'" data-fridge="'+esc(type)+'" aria-pressed="'+(activeFridgeType===type)+'">'+esc(type==='All'?tr('all'):type)+'</button>').join('');
   container.querySelectorAll('button').forEach(b=>b.onclick=()=>{activeFridgeType=b.dataset.fridge;renderFridgeFilters();renderProducts();});
 }
-function renderCats(){const cats=['All',...new Set(CATALOG.map(x=>x.category))];$('catRow').innerHTML=cats.map(c=>'<button class="cat '+(c===activeCat?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c==='All'?tr('all'):categoryLabel(c))+'</button>').join('');$('catRow').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;activeLaundryType='All';activeAirType='All';activeFridgeType='All';renderCats();renderProducts();});renderYearFilters();renderLaundryFilters();renderAirFilters();renderFridgeFilters();}
+function categoryGraphic(category){
+  const drawings={
+    All:'<rect x="9" y="9" width="19" height="19" rx="1"/><rect x="36" y="9" width="19" height="19" rx="1"/><rect x="9" y="36" width="19" height="19" rx="1"/><rect x="36" y="36" width="19" height="19" rx="1"/>',
+    Aircond:'<rect x="5" y="19" width="54" height="26" rx="3"/><path d="M5 37h54M11 45v-5h42v5M47 29h7M47 33h7"/>',
+    Laundry:'<rect x="12" y="5" width="40" height="54" rx="3"/><path d="M12 17h40"/><circle cx="32" cy="11" r="1"/><circle cx="32" cy="37" r="15"/><path d="M31 28c-9 1-10 12-3 16s15-3 11-9-10-4-9 1 6 4 5 1"/>',
+    Fridge:'<rect x="16" y="4" width="32" height="56" rx="2"/><path d="M32 4v56M16 34h32"/><rect x="36" y="10" width="7" height="18" rx="1"/>',
+    'Water Purifier':'<rect x="14" y="12" width="36" height="47" rx="5"/><rect x="25" y="6" width="14" height="24" rx="2"/><path d="M14 31h36M29 30v5h6v-5M32 39s-7 8-1 10 8-3 1-10Z"/>',
+    'Air Purifier':'<circle cx="32" cy="13" r="8"/><circle cx="32" cy="13" r="4"/><path d="M25 23h14l4 34a2 2 0 0 1-2 2H23a2 2 0 0 1-2-2l4-34ZM23 40h18"/>',
+    TV:'<rect x="5" y="9" width="54" height="35" rx="3"/><path d="M25 44v7M39 44v7M20 51h24"/><rect x="5" y="55" width="54" height="4" rx="1"/>',
+    Soundbar:'<rect x="5" y="27" width="54" height="12" rx="4"/><circle cx="13" cy="33" r="2"/><circle cx="51" cy="33" r="2"/><path d="M23 33h18"/>',
+    Vacuum:'<path d="M32 22v29M27 51h10l9 8H18l9-8ZM28 10h8v12h-8z"/><rect x="25" y="4" width="14" height="8" rx="3"/>',
+    Styler:'<rect x="17" y="4" width="30" height="56" rx="2"/><path d="M39 27v9M23 12h18"/>',
+    Microwave:'<rect x="5" y="17" width="54" height="32" rx="3"/><rect x="10" y="22" width="34" height="21" rx="1"/><circle cx="52" cy="28" r="2"/><path d="M50 37h4"/>',
+    Dishwasher:'<rect x="13" y="5" width="38" height="54" rx="2"/><path d="M13 17h38M25 23h14M20 11h2M26 11h2"/>',
+    'Massage Recliner':'<path d="M21 34V15q0-9 9-9h8v29M14 30h9v15h26v9H14V30ZM23 35h20l10 10M20 54v5M44 54v5"/>',
+    Monitor:'<rect x="5" y="9" width="54" height="36" rx="3"/><path d="M32 45v10M22 57h20"/>'
+  };
+  return '<svg class="category-graphic" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(drawings[category]||drawings.All)+'</svg>';
+}
+function renderCats(){const cats=['All',...new Set(CATALOG.map(x=>x.category))];$('catRow').innerHTML=cats.map(c=>'<button class="cat '+(c===activeCat?'active':'')+'" data-cat="'+esc(c)+'" aria-pressed="'+(c===activeCat)+'">'+categoryGraphic(c)+'<span class="category-label">'+esc(c==='All'?tr('all'):categoryLabel(c))+'</span></button>').join('');$('catRow').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;activeLaundryType='All';activeAirType='All';activeFridgeType='All';renderCats();renderProducts();});renderYearFilters();renderLaundryFilters();renderAirFilters();renderFridgeFilters();}
 function malaysiaToday(){return new Date(Date.now()+8*60*60*1000).toISOString().slice(0,10);}
 function isUpcoming(p){return Boolean(p.availableFrom && malaysiaToday()<p.availableFrom);}
 function orderNotice(p){if(!p?.availableForOrder)return '';return tr(p.restockNoteUntil&&malaysiaToday()<=p.restockNoteUntil?'orderRestocking':'orderConfirm');}
