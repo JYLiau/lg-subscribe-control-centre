@@ -226,7 +226,7 @@ function setLanguage(lang){
 }
 window.LG_I18N_T=(key,vars)=>tr(key,vars);window.LG_CURRENT_LANG=()=>currentLang;
 
-let activeCat='All',activeLaundryType='All',activeYears='All',cart=[],activeProduct=null,chosenPlan=null,chosenPromo='standard',submissionRows=null,activeComboPreset=null,comboDraft=[];
+let activeCat='All',activeLaundryType='All',activeAirType='All',activeYears='All',cart=[],activeProduct=null,chosenPlan=null,chosenPromo='standard',submissionRows=null,activeComboPreset=null,comboDraft=[];
 const $=id=>document.getElementById(id);
 const money=n=>'RM'+Math.max(0,Math.round(Number(n)||0)).toLocaleString('en-MY');
 const baseCode=s=>{
@@ -408,7 +408,23 @@ function renderLaundryFilters(){
   container.innerHTML=['All',...LAUNDRY_TYPES].map(type=>'<button type="button" class="cat '+(activeLaundryType===type?'active':'')+'" data-laundry="'+esc(type)+'" aria-pressed="'+(activeLaundryType===type)+'">'+esc(type==='All'?tr('all'):({'2-in-1 W&D':'2-in-1','Top Loader':'Top Load','Front Loader':'Front Load'}[type]||type))+'</button>').join('');
   container.querySelectorAll('button').forEach(b=>b.onclick=()=>{activeLaundryType=b.dataset.laundry;renderLaundryFilters();renderProducts();});
 }
-function renderCats(){const cats=['All',...new Set(CATALOG.map(x=>x.category))];$('catRow').innerHTML=cats.map(c=>'<button class="cat '+(c===activeCat?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c==='All'?tr('all'):categoryLabel(c))+'</button>').join('');$('catRow').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;activeLaundryType='All';renderCats();renderProducts();});renderYearFilters();renderLaundryFilters();}
+const AIR_TYPES=[{id:'DUALCOOL',label:'⚪️ DUALCOOL'},{id:'ARTCOOL',label:'⚫️ ARTCOOL'},{id:'DUALCOOL AI',label:'🤖 DUALCOOL AI'}];
+function airType(product){
+  if(product.category!=='Aircond')return '';
+  if(/DUALCOOL AI/i.test(product.name))return 'DUALCOOL AI';
+  if(/ARTCOOL/i.test(product.name))return 'ARTCOOL';
+  if(/DUALCOOL/i.test(product.name))return 'DUALCOOL';
+  return '';
+}
+function renderAirFilters(){
+  const container=$('airFilter');
+  if(!container)return;
+  container.hidden=activeCat!=='Aircond';
+  if(container.hidden){container.innerHTML='';return;}
+  container.innerHTML=[{id:'All',label:tr('all')},...AIR_TYPES].map(type=>'<button type="button" class="cat '+(activeAirType===type.id?'active':'')+'" data-air="'+esc(type.id)+'" aria-pressed="'+(activeAirType===type.id)+'">'+esc(type.label)+'</button>').join('');
+  container.querySelectorAll('button').forEach(b=>b.onclick=()=>{activeAirType=b.dataset.air;renderAirFilters();renderProducts();});
+}
+function renderCats(){const cats=['All',...new Set(CATALOG.map(x=>x.category))];$('catRow').innerHTML=cats.map(c=>'<button class="cat '+(c===activeCat?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c==='All'?tr('all'):categoryLabel(c))+'</button>').join('');$('catRow').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;activeLaundryType='All';activeAirType='All';renderCats();renderProducts();});renderYearFilters();renderLaundryFilters();renderAirFilters();}
 function malaysiaToday(){return new Date(Date.now()+8*60*60*1000).toISOString().slice(0,10);}
 function isUpcoming(p){return Boolean(p.availableFrom && malaysiaToday()<p.availableFrom);}
 function orderNotice(p){if(!p?.availableForOrder)return '';return tr(p.restockNoteUntil&&malaysiaToday()<=p.restockNoteUntil?'orderRestocking':'orderConfirm');}
@@ -416,7 +432,7 @@ function matchesProductSearch(product, query){
   const searchable = [product.code, product.name, product.category].join(' ').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
   return query.split(/\s+/).every(word=>searchable.includes(word.replace(/[^\p{L}\p{N}]/gu,'')));
 }
-function visibleProducts(){const q=($('search')?.value||'').trim().toLowerCase(),sort=$('sort')?.value||'featured';let rows=CATALOG.filter(p=>!p.hiddenFromCatalog&&!stopSubmission(p)&&(activeCat==='All'||p.category===activeCat)&&(activeCat!=='Laundry'||activeLaundryType==='All'||laundryType(p)===activeLaundryType)&&(activeYears==='All'||plansForYears(p).length>0)&&matchesProductSearch(p,q));if(sort==='price')rows.sort((a,b)=>minPrice(a)-minPrice(b));else if(sort==='model')rows.sort((a,b)=>a.code.localeCompare(b.code));else rows.sort((a,b)=>a.order-b.order);rows.sort((a,b)=>Number(isUpcoming(a))-Number(isUpcoming(b)));return rows;}
+function visibleProducts(){const q=($('search')?.value||'').trim().toLowerCase(),sort=$('sort')?.value||'featured';let rows=CATALOG.filter(p=>!p.hiddenFromCatalog&&!stopSubmission(p)&&(activeCat==='All'||p.category===activeCat)&&(activeCat!=='Aircond'||activeAirType==='All'||airType(p)===activeAirType)&&(activeCat!=='Laundry'||activeLaundryType==='All'||laundryType(p)===activeLaundryType)&&(activeYears==='All'||plansForYears(p).length>0)&&matchesProductSearch(p,q));if(sort==='price')rows.sort((a,b)=>minPrice(a)-minPrice(b));else if(sort==='model')rows.sort((a,b)=>a.code.localeCompare(b.code));else rows.sort((a,b)=>a.order-b.order);rows.sort((a,b)=>Number(isUpcoming(a))-Number(isUpcoming(b)));return rows;}
 function renderProducts(){
  const rows=visibleProducts();
  $('catalogCount').textContent=rows.length+' '+tr('model');
