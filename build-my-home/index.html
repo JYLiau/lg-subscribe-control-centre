@@ -91,9 +91,9 @@
 #modal #modalAdd{grid-row:3;grid-column:1/-1;margin:0;width:100%;align-self:end}
 </style>
 <style id="laundry-filter-style">
-.laundry-filter{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.laundry-filter{display:flex;flex-wrap:nowrap;gap:3px;margin:10px 0;width:100%;min-width:0}
 .laundry-filter[hidden]{display:none}
-.laundry-filter .cat{font-size:12px;padding:7px 10px;min-height:36px}
+.laundry-filter .cat{flex:1 1 auto;min-width:0;white-space:nowrap;font-size:clamp(9px,2.5vw,11px);letter-spacing:0;padding:7px 3px;min-height:34px;text-align:center}
 </style>
 </head>
 <body>
@@ -221,7 +221,7 @@
 </dialog>
 <div class="toast" id="toast"></div>
 
-<script src="./catalog.js?v=20261118-artcool"></script><script src="./app.js?v=20261128-laundry-types"></script><script src="./image-lite-v2.js?v=20261009-images1"></script>
+<script src="./catalog.js?v=20261118-artcool"></script><script src="./app.js?v=20261129-compact-laundry"></script><script src="./image-lite-v2.js?v=20261009-images1"></script>
 
 <nav class="page-scroll-controls" aria-label="Page navigation">
   <button id="pageScrollUp" type="button" aria-label="Back to top" title="Back to top" hidden><span aria-hidden="true">↑</span></button>
