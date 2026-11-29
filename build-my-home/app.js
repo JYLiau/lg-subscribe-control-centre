@@ -405,7 +405,7 @@ function renderLaundryFilters(){
   if(!container)return;
   container.hidden=activeCat!=='Laundry';
   if(container.hidden){container.innerHTML='';return;}
-  container.innerHTML=['All',...LAUNDRY_TYPES].map(type=>'<button type="button" class="cat '+(activeLaundryType===type?'active':'')+'" data-laundry="'+esc(type)+'" aria-pressed="'+(activeLaundryType===type)+'">'+esc(type==='All'?tr('all'):type)+'</button>').join('');
+  container.innerHTML=['All',...LAUNDRY_TYPES].map(type=>'<button type="button" class="cat '+(activeLaundryType===type?'active':'')+'" data-laundry="'+esc(type)+'" aria-pressed="'+(activeLaundryType===type)+'">'+esc(type==='All'?tr('all'):({'2-in-1 W&D':'2-in-1','Top Loader':'Top Load','Front Loader':'Front Load'}[type]||type))+'</button>').join('');
   container.querySelectorAll('button').forEach(b=>b.onclick=()=>{activeLaundryType=b.dataset.laundry;renderLaundryFilters();renderProducts();});
 }
 function renderCats(){const cats=['All',...new Set(CATALOG.map(x=>x.category))];$('catRow').innerHTML=cats.map(c=>'<button class="cat '+(c===activeCat?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c==='All'?tr('all'):categoryLabel(c))+'</button>').join('');$('catRow').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;activeLaundryType='All';renderCats();renderProducts();});renderYearFilters();renderLaundryFilters();}
