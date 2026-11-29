@@ -443,7 +443,7 @@ function categoryGraphic(category){
     Aircond:'<rect x="5" y="19" width="54" height="26" rx="3"/><path d="M5 37h54M11 45v-5h42v5M47 29h7M47 33h7"/>',
     Laundry:'<rect x="12" y="5" width="40" height="54" rx="3"/><path d="M12 17h40"/><circle cx="32" cy="11" r="1"/><circle cx="32" cy="37" r="15"/><path d="M31 28c-9 1-10 12-3 16s15-3 11-9-10-4-9 1 6 4 5 1"/>',
     Fridge:'<rect x="16" y="4" width="32" height="56" rx="2"/><path d="M32 4v56M16 34h32"/><rect x="36" y="10" width="7" height="18" rx="1"/>',
-    'Water Purifier':'<rect x="14" y="12" width="36" height="47" rx="5"/><rect x="25" y="6" width="14" height="24" rx="2"/><path d="M14 31h36M29 30v5h6v-5M32 39s-7 8-1 10 8-3 1-10Z"/>',
+    'Water Purifier':'<path d="M24 10h-6a6 6 0 0 0-6 6v40a6 6 0 0 0 6 6h28a6 6 0 0 0 6-6V16a6 6 0 0 0-6-6h-6M12 31h16M36 31h16"/><rect x="24" y="4" width="16" height="27" rx="2"/><path d="M28 31v5h8v-5M32 41c-1.5 2-3.4 4.6-3.4 6.2a3.4 3.4 0 0 0 6.8 0c0-1.6-1.9-4.2-3.4-6.2Z"/>',
     'Air Purifier':'<circle cx="32" cy="13" r="8"/><circle cx="32" cy="13" r="4"/><path d="M25 23h14l4 34a2 2 0 0 1-2 2H23a2 2 0 0 1-2-2l4-34ZM23 40h18"/>',
     TV:'<rect x="5" y="9" width="54" height="35" rx="3"/><path d="M25 44v7M39 44v7M20 51h24"/><rect x="5" y="55" width="54" height="4" rx="1"/>',
     Soundbar:'<rect x="5" y="27" width="54" height="12" rx="4"/><circle cx="13" cy="33" r="2"/><circle cx="51" cy="33" r="2"/><path d="M23 33h18"/>',
