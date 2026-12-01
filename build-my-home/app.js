@@ -183,6 +183,7 @@ function livePromos(product){
 }
 function defaultQuotePromo(product){
   const offers=livePromos(product);
+  if(product.defaultPromoId && offers.some(p=>p.id===product.defaultPromoId)) return product.defaultPromoId;
   return offers.find(p=>p.id==='laundry150'&&!p.bundleProductId)?.id
     ||offers.find(p=>p.id==='half12')?.id
     ||offers.find(p=>['rm20nov','rm5nov'].includes(p.id))?.id
@@ -963,7 +964,7 @@ async function loadFromUrl(){
       const p=CATALOG.find(y=>y.id===x.id);if(!p)return null;
       const plans=allPlans(p);const exact=plans.find(pl=>Number(pl.years)===Number(x.years)&&pl.service===x.service&&Number(pl.monthly||0)===Number(x.monthly||0)&&Number(pl.upfront||0)===Number(x.upfront||0));
       const plan=exact||plans[x.plan]||plans[0];if(!plan)return null;
-      const requestedPromo=x.promo;
+      const requestedPromo=x.promo==='half12' && p.defaultPromoId==='half9' ? 'half9' : x.promo;
       return {key:Date.now()+Math.random(),product:p,plan:{...plan},promo:requestedPromo==='half9'&&livePromos(p).some(z=>z.id==='half12')?'half12':p.promos.some(z=>z.id===requestedPromo)?requestedPromo:'standard',qty:Math.max(1,Math.min(9,Number(x.qty)||1))};
     }).filter(Boolean);
   }catch(e){
