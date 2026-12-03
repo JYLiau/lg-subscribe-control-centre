@@ -670,6 +670,11 @@ const PRODUCT_FEATURE_GROUPS={
     en:['2-in-1 11kg wash + 7kg dry','AI DD™','Steam™','TurboWash™ 360°','Wash and dry in one machine'],
     zh:['11kg洗衣 + 7kg烘干二合一','AI DD™','Steam™ 蒸汽护理','TurboWash™ 360°','洗烘一体']
   },
+  gxjb580Black:{
+    bm:['Kapasiti 580L dengan pintu kaca hitam','Pembuat ais automatik untuk minuman sejuk','LinearCooling membantu mengekalkan suhu yang stabil','DoorCooling+ menyejukkan minuman di rak pintu','Hygiene Fresh+ membantu mengurangkan bau makanan'],
+    en:['580L capacity with black glass doors','Automatic ice maker for chilled drinks','LinearCooling helps keep the temperature steady','DoorCooling+ cools drinks stored in the door','Hygiene Fresh+ helps reduce food odours'],
+    zh:['580公升大容量，搭配黑玻璃门板','自动制冰，方便冲泡冷饮','LinearCooling 有助保持冷藏温度稳定','DoorCooling+ 为门架上的饮料送冷','Hygiene Fresh+ 有助减少食物异味']
+  },
   gxjb18:{
     bm:['Kapasiti 580L','Kemasan Essence Matte Black','Linear Cooling™','Door Cooling+™','AI Fresh'],
     en:['580L capacity','Essence Matte Black finish','Linear Cooling™','Door Cooling+™','AI Fresh'],
@@ -781,7 +786,7 @@ const PRODUCT_FEATURE_GROUP_BY_CODE={
   'S3-Q12JARPA':'artcool','S3-Q24K2RPA':'artcool','S3-Q120AGZB':'acAI','S3-Q2412GZC':'acAI',
   'WT2520NHEGR':'wt25','WT1410NHB':'wt14','FX1412S5GR':'fx1412','RX10VHP3KR':'rx10',
   'FV1209D4W':'fv1209','FV1450S2W':'fv1450','TV2517DV3B':'tv2517','TV2520SV9KR':'tv2520','F2520SNEKR':'f2520','TX2522AT9GR':'tx2522','F2515RNTKAR':'f2515','FX1411R5WR':'fx1411',
-  'GN-F452':'gnf452','GN-F452PQAK':'gnf452','GC-B257KLJR':'gcb257','GC-J257SQNW':'gcj257','GV-K25FFGER':'gvk25','GC-G22FFQAB':'gcg22','GXJB18JBQRC':'gxjb18',
+  'GN-F452':'gnf452','GN-F452PQAK':'gnf452','GC-B257KLJR':'gcb257','GC-J257SQNW':'gcj257','GV-K25FFGER':'gvk25','GC-G22FFQAB':'gcg22','GXJB18JBQRC':'gxjb18','GXJB18HBGVR':'gxjb580Black',
   'AS10GDBY0':'as10','AS65GDBY0':'as65','AS30GGW10':'aeromini','AS60GHBT0':'as60hit','AS55GGSY0':'as55','AS25GCBZ0':'as25','AS60GLSG0':'wallfit',
   'WU525BS':'wu525','WD518AN':'wd518','WD516AN':'wd516',
   'OLED65B6SSA':'oledb6','DFC335HM':'dishwasher335','DFC533FV':'dishwasher533','55QNED87BSA':'qned55','65QNED87BSA':'qned55','75QNED87BSA':'qned55','50NU865BPSA':'nanoTV','55NU865BPSA':'nanoTV','65NU865BPSA':'nanoTV'
@@ -808,7 +813,7 @@ function selectedCopywriting(){
   const item=selectedPackageItem(activeProduct,chosenPlan,chosenPromo,Math.max(1,Math.min(9,Number($('qtyInput').value)||1)));
   const context=[...cart,item];
   const price=(x,month)=>x.plan.outright?(month===1?(Number(x.plan.upfront)||0)*x.qty:0):
-    promoPrice(x.product,x.plan,x.promo,month,{comboActive:true,pairActive:true,specialComboActive:true,artcoolWasherBonus:isArtcoolWasherCombo(x,context)})*x.qty;
+    promoPrice(x.product,x.plan,x.promo,month,{comboActive:comboUnitCount(context)>=2,pairActive:true,specialComboActive:true,artcoolWasherBonus:isArtcoolWasherCombo(x,context)})*x.qty;
   const promo=promoObj(activeProduct,chosenPromo);
   let text=packageCopywriting([item],price,x=>promoLabel(promoObj(x.product,x.promo)),false);
   if(['combo10','existing10','airpair15','tv15nov','rac15nov'].includes(promo.id))text+='\n\n'+promoDescription(promo);
