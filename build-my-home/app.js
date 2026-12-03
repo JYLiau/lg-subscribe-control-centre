@@ -193,7 +193,10 @@ function promoObj(product,id){return livePromos(product).find(p=>p.id===id)||{id
 function promoPrice(product,plan,promoId,month,{comboActive=true,pairActive=true,specialComboActive=false,artcoolWasherBonus=false}={}){
   let m=Number(plan?.monthly)||0;const p=promoObj(product,promoId);
   const within=!p.months||month<=Number(p.months);
-  if(p.type==='percent'&&within){m*=1-(Number(p.value)||0)/100;if(p.roundUp)m=Math.ceil(m);}
+  if(p.type==='percent'&&within){
+    const unitPrice=m*(1-(Number(p.value)||0)/100);
+    m=p.roundUp?Math.ceil(unitPrice):Math.round(unitPrice);
+  }
   if(p.type==='fixed'&&within){
     if(['tv15nov','rac15nov'].includes(p.id)&&!specialComboActive)return m;
     if(p.id==='combo10'&&!comboActive)return m;
