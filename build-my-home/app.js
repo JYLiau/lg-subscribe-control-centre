@@ -148,6 +148,7 @@ function categoryLabel(c){return c==='Aircond'?tr('catAircond'):c==='Laundry'?tr
 function serviceLabel(s){return s==='Regular Visit 1x/year'?tr('svcRV1'):s==='Regular Visit 2x/year'?tr('svcRV2'):s==='Regular Visit every 2 years'?tr('svcRV2Y'):s==='Regular Visit 6M'?tr('svcLaundryRV6'):s==='Regular Visit'?tr('svcRV'):s==='Self-Service'?tr('svcSS'):s==='Combine Maintenance'?tr('svcCM'):s==='Subscription'?tr('svcSub'):s;}
 function serviceDetail(product,plan){
    if(!product||!plan)return '';
+   if(product.id==='tv-stanbyme2max')return currentLang==='zh'?'每24个月更换电池一次':currentLang==='en'?'Battery replacement every 24 months':'Penggantian bateri setiap 24 bulan';
    if(product.category==='Laundry')return plan.service==='Regular Visit 6M'?tr('svcLaundryRegularDetail'):plan.service==='Combine Maintenance'?tr('svcLaundryCombinedDetail'):'';
    if(product.category==='Water Purifier')return plan.service==='Self-Service'?tr('svcWaterSelfDetail'):plan.service==='Regular Visit'?tr('svcWaterRegularDetail'):plan.service==='Combine Maintenance'?tr('svcWaterCombinedDetail'):'';
    if(product.category==='Air Purifier')return plan.service==='Self-Service'?tr('svcAirSelfDetail'):plan.service==='Regular Visit'?tr('svcAirRegularDetail'):'';
@@ -246,6 +247,7 @@ const STATIC_BLOCKED_BASES=new Set(['FV1209D4W']);
 // Owner-approved availability overrides for the customer showroom.
 const ORDER_ENABLED_BASES=new Set(['AS30GGW10','VD-H9066WSR','S3-Q12JARPA'].map(baseCode));
 function stopSubmission(product){
+ if(product?.orderFrom && Date.now()<new Date(product.orderFrom+'T00:00:00+08:00').getTime())return true;
  const code=baseCode(product?.code);
  if(ORDER_ENABLED_BASES.has(code))return false;
  if(!submissionRows)return STATIC_BLOCKED_BASES.has(code);
@@ -575,7 +577,7 @@ function specialComboEligible(item,items){
   if(!['tv15nov','rac15nov'].includes(item.promo))return true;
   return items.reduce((n,x)=>n+(x.promo===item.promo&&!x.plan?.outright&&promoObj(x.product,x.promo).id===item.promo?Number(x.qty)||1:0),0)>=2;
 }
-function comboUnitCount(items){return items.reduce((total,item)=>total+(item.promo==='combo10'&&!item.plan?.outright?Math.max(1,Math.floor(Number(item.qty)||1)):0),0);}
+function comboUnitCount(items){return items.reduce((total,item)=>total+((item.promo==='combo10'||(item.product?.id==='tv-stanbyme2max'&&item.promo==='stanbyLaunch119'&&promoIsLive({validFrom:'2026-12-10'})))&&!item.plan?.outright?Math.max(1,Math.floor(Number(item.qty)||1)):0),0);}
 function comboCartUnitCount(){return comboUnitCount(cart);}
 function comboEligible(){return comboCartUnitCount()>=2;}
 function pairPromoEligible(item,items=cart){
@@ -758,6 +760,11 @@ const PRODUCT_FEATURE_GROUPS={
     en:['InstaView™ — knock twice to see inside','UVnano™ Water Dispenser','LinearCooling™','LG ThinQ™ smart control','508L capacity'],
     zh:['InstaView™ 敲两下即可查看内部','UVnano™ 饮水机','LinearCooling™ 线性恒温','LG ThinQ™ 智能控制','508L 大容量']
   },
+  stanbyMax:{
+    bm:['Skrin sentuh 32 inci 4K UHD','Skrin boleh ditanggalkan, stand beroda','Bateri terbina dalam dengan lebih 4 jam tontonan (tertakluk penggunaan)','One Click Stand, Strap & Wall-Mount Holder','Penggantian bateri setiap 24 bulan'],
+    en:['32-inch 4K UHD touchscreen','Detachable screen and wheeled stand','Built-in battery with over 4 hours of playback (usage dependent)','One Click Stand, Strap & Wall-Mount Holder','Battery replacement every 24 months'],
+    zh:['32英寸4K UHD触控屏','可拆卸屏幕与移动滚轮支架','内置电池可播放超过4小时（视使用情况）','附One Click Stand、挂带及壁挂支架','每24个月更换电池']
+  },
   oledb6:{
     bm:['Perfect Black & Perfect Color','OLED 4K sehingga 144Hz','α8 AI Processor 4K Gen3','webOS dengan pengalaman AI','Sokongan G-SYNC & FreeSync Premium'],
     en:['Perfect Black & Perfect Color','OLED 4K up to 144Hz','α8 AI Processor 4K Gen3','webOS with advanced AI experiences','G-SYNC & FreeSync Premium support'],
@@ -792,7 +799,7 @@ const PRODUCT_FEATURE_GROUP_BY_CODE={
   'GN-F452':'gnf452','GN-F452PQAK':'gnf452','GC-B257KLJR':'gcb257','GC-J257SQNW':'gcj257','GV-K25FFGER':'gvk25','GC-G22FFQAB':'gcg22','GXJB18JBQRC':'gxjb18','GXJB18HBGVR':'gxjb580Black',
   'AS10GDBY0':'as10','AS65GDBY0':'as65','AS30GGW10':'aeromini','AS60GHBT0':'as60hit','AS55GGSY0':'as55','AS25GCBZ0':'as25','AS60GLSG0':'wallfit',
   'WU525BS':'wu525','WD518AN':'wd518','WD516AN':'wd516',
-  'OLED65B6SSA':'oledb6','DFC335HM':'dishwasher335','DFC533FV':'dishwasher533','55QNED87BSA':'qned55','65QNED87BSA':'qned55','75QNED87BSA':'qned55','50NU865BPSA':'nanoTV','55NU865BPSA':'nanoTV','65NU865BPSA':'nanoTV'
+  '32LX6BDGA':'stanbyMax','OLED65B6SSA':'oledb6','DFC335HM':'dishwasher335','DFC533FV':'dishwasher533','55QNED87BSA':'qned55','65QNED87BSA':'qned55','75QNED87BSA':'qned55','50NU865BPSA':'nanoTV','55NU865BPSA':'nanoTV','65NU865BPSA':'nanoTV'
 };
 function productFeatureLines(product){
   const base=String(product?.code||'').split('.')[0].toUpperCase();
