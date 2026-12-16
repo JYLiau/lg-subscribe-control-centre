@@ -43,7 +43,8 @@ function campaignOffers(p,plan){
     }
   }
   if(effectiveDay<='2026-12-31'){
-    const months=['GXJB18JBQRC','GXJB18HBGVR','GC-B257KLJR','FX1411R5WR'].includes(k)?12:
+    const topLoadOffer=k==='TV2517DV3B'&&years===5&&plan?.service==='Combine Maintenance';
+    const months=topLoadOffer?9:['GXJB18JBQRC','GXJB18HBGVR','GC-B257KLJR','FX1411R5WR'].includes(k)?12:
       'GN-B312PQJB 50NU865BPSA 55NU865BPSA 65NU865BPSA 55QNED87BSA 65QNED87BSA 75QNED87BSA'.split(' ').includes(k)?9:0;
     if(months)offers.push({id:'half'+months,type:'percent',months,value:50,roundUp:true});
   }
@@ -544,7 +545,7 @@ function renderProducts(){
  $('products').querySelectorAll('.addbtn:not(:disabled)').forEach(b=>b.onclick=()=>openProduct(b.dataset.id,b.classList.contains('outright-btn')));
 }
 function allPlans(product){return [...(product?.plans||[]),...(product?.outrightOptions||[])];}
-function openProduct(id,outright=false){activeProduct=CATALOG.find(x=>x.id===id);const plans=allPlans(activeProduct);if(!activeProduct||!plans.length||stopSubmission(activeProduct))return;const matching=plansForYears(activeProduct);const quote=defaultQuotePromo(activeProduct);chosenPlan=(outright?plans.find(p=>p.outright):null)||(activeYears==='All'&&!revised?plans.find(p=>!p.outright):matching.reduce((best,p)=>!best||promoPrice(activeProduct,p,quote,1)<promoPrice(activeProduct,best,quote,1)?p:best,null))||plans[0];chosenPromo=outright?'standard':quote;$('qtyInput').value=1;$('modalModel').textContent=activeProduct.code;$('modalSub').textContent=activeProduct.name+(orderNotice(activeProduct)?' · '+orderNotice(activeProduct):'');renderPlans();renderPromos();$('modalAdd').disabled=stopSubmission(activeProduct);$('modal').showModal();}
+function openProduct(id,outright=false){activeProduct=CATALOG.find(x=>x.id===id);const plans=allPlans(activeProduct);if(!activeProduct||!plans.length||stopSubmission(activeProduct))return;const matching=plansForYears(activeProduct);const quote=defaultQuotePromo(activeProduct,codeOf(activeProduct)==='TV2517DV3B'?matching.find(p=>p.years===5&&p.service==='Combine Maintenance'):undefined);chosenPlan=(outright?plans.find(p=>p.outright):null)||(activeYears==='All'&&!revised?plans.find(p=>!p.outright):matching.reduce((best,p)=>!best||promoPrice(activeProduct,p,quote,1)<promoPrice(activeProduct,best,quote,1)?p:best,null))||plans[0];chosenPromo=outright?'standard':quote;$('qtyInput').value=1;$('modalModel').textContent=activeProduct.code;$('modalSub').textContent=activeProduct.name+(orderNotice(activeProduct)?' · '+orderNotice(activeProduct):'');renderPlans();renderPromos();$('modalAdd').disabled=stopSubmission(activeProduct);$('modal').showModal();}
 window.closeModal=()=>$('modal').close();
 window.stepQty=d=>{const q=$('qtyInput');q.value=Math.max(1,Math.min(9,(Number(q.value)||1)+d));renderSelectionPreview();};
 function renderPlans(){
