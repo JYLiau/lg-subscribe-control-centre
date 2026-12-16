@@ -12,7 +12,56 @@ const EXISTING_CUSTOMER_PROMO={
   descriptionZh:'仅限旧客户。整个配套期间每月减 RM10。',
   type:'fixed',value:10,months:null
 };
+// Malaysia campaign dates. Use the published whole-ringgit introductory fee.
+const localDay=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
+const effectiveDay=localDay();
+const revised=effectiveDay>='2026-12-17';
+const q1=revised&&effectiveDay<='2027-03-31';
+const codeOf=p=>p.code.split('.')[0];
+const newFees={
+  'GC-J257SQNW':{130:133,150:153},
+  GXJB18HBGVR:{125:129,145:149,105:109},
+  F2515RNTKAR:{105:130,115:140,85:110,95:120},
+  WT2520NHEGR:{239:280,229:270,219:260,209:250}
+};
+const durations={
+  WD516AN:[8,12],WD518AN:[8,12],WU525BS:[8,12],'GC-B257KLJR':[8,12],
+  ...Object.fromEntries('AS10GDBY0 AS65GDBY0 AS55GGSY0 AS30GGW10 AS25GCBZ0 AS60GHBT0 AS60GLSG0 FX1411R5WR WT1410NHB WT2520NHEGR RX10VHP3KR RX10VHP3WR PRX10VHP3KR GC-G22FFQAB GC-J257SQNW GN-F452PQAK'.split(' ').map(code=>[code,[6,8]]))
+};
+function campaignOffers(p,plan){
+  const k=codeOf(p),years=Number(plan?.years),offers=[];
+  if(plan?.outright)return [{id:'standard',type:'none'}];
+  const terms={descriptionEn:'Through 31 Mar 2027. One offer per item.',descriptionMs:'Sehingga 31 Mac 2027. Satu promosi setiap produk.',descriptionZh:'截至2027年3月31日，每件产品限用一项优惠。'};
+  const fixed=(value,id='fest'+value,label='RM'+value+' OFF')=>offers.push({...terms,id,type:'fixed',value,label,labelZh:label+' · 每月',labelEn:label+' · full term',labelMs:label+' · sepanjang pelan'});
+  if(q1){
+    const months=durations[k]?.[years===7?1:0];
+    if(months)offers.push({...terms,id:'dual88',type:'percent',value:88,months,label:'88% OFF · '+months+' bulan',labelEn:'88% OFF · '+months+' months',labelZh:'首'+months+'个月享有88%折扣'});
+    if(['GXJB18JBQRC','GXJB18HBGVR'].includes(k))fixed(14);
+    if(k==='F2515RNTKAR'||k==='FX1412S5GR')fixed(years===7&&k==='FX1412S5GR'?14:20,'washerOff');
+    if('S3-Q09JAYPP S3-Q12JAYPP S3-Q18KAYPA S3-Q24KLYPA S3-Q120AGZB S3-Q2412GZC'.split(' ').includes(k)&&years===5){
+      fixed(5,'wave');fixed(15,'wavePair','RM15 OFF · 2+ AC');
+    }
+  }
+  if(effectiveDay<='2026-12-31'){
+    const months=['GXJB18JBQRC','GXJB18HBGVR','GC-B257KLJR','FX1411R5WR'].includes(k)?12:
+      'GN-B312PQJB 50NU865BPSA 55NU865BPSA 65NU865BPSA 55QNED87BSA 65QNED87BSA 75QNED87BSA'.split(' ').includes(k)?9:0;
+    if(months)offers.push({id:'half'+months,type:'percent',months,value:50,roundUp:true});
+  }
+  const base=p.promos.filter(x=>promoIsLive(x)&&x.value!==50&&!['half9','half12'].includes(x.id)&&
+    !(years===7&&k.startsWith('WT')&&['combo10','existing10'].includes(x.id)));
+  return [...offers,...base];
+}
+
+const checkDay=()=>{if(localDay()!==effectiveDay)location.reload()};
+window.addEventListener('pageshow',checkDay);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()});
+setInterval(()=>{if(!document.hidden)checkDay()},60000);
 const CATALOG=(window.LG_CATALOG||[]).map((p,i)=>{
+  if(revised){
+    if(p.code.startsWith('GN-B312PQJF'))p={...p,code:'GN-B312PQJB.AEPRLML',name:'Top Freezer Fridge 312L · Matte Black'};
+    const fees=newFees[codeOf(p)];
+    if(fees)p={...p,plans:p.plans.map(plan=>({...plan,monthly:fees[plan.monthly]??plan.monthly}))};
+  }
   let promos=Array.isArray(p.promos)?p.promos.map(x=>x.id==='half9'?{...x,...DEFAULT_HALF9_PROMO,validFrom:null,validTo:null}:x):[];
   promos=promos.filter(x=>x.id!=='octevergreen');
   const hasHalf12=promos.some(x=>x.id==='half12');
@@ -40,12 +89,12 @@ ms:{
   agentNote:'Harga pelan ialah anggaran. Jason akan sahkan promosi dan kelayakan sebelum permohonan.',
   popularTitle:'PAKEJ POPULAR',popularIntro:"Mulakan dengan pakej cadangan, kemudian tambah atau keluarkan produk mengikut keperluan anda.",popularTiny:'Pilih pakej → ubah tempoh, servis & promosi',popularNote:"Anda boleh ubah pakej cadangan ini. Pilih tempoh 5 atau 7 tahun, servis dan promosi untuk setiap produk sebelum tambah ke pakej.",
   homeTitle:'PAKEJ RUMAH ANDA',homeIntro:'Susunan responsif — produk ke-3 dan seterusnya kekal sejajar.',
-  catalogTitle:"Pilih peralatan rumah anda",catalogIntro:"Harga yang dipaparkan termasuk promosi November yang berkenaan. Pilih pelan untuk lihat jadual bayaran penuh.",priceRef:'Promosi November 2026 · bermula 1 Nov',
+  catalogTitle:"Pilih peralatan rumah anda",catalogIntro:"Harga yang dipaparkan termasuk promosi yang berkenaan. Pilih pelan untuk lihat jadual bayaran penuh.",priceRef:q1?'Diskaun 88% · model terpilih · 17/12/26 – 31/03/27':'',
   searchPH:'Cari model atau produk…',sortFeatured:'Susun: Disyorkan',sortPrice:'Harga terendah',sortModel:'Model A–Z',
   shareTitle:'Pakej khas untuk anda',shareText:"Produk, tempoh, servis dan promosi ini dipilih mengikut keperluan anda.",editChoice:'Ubah pilihan',
   packageTitle:'PAKEJ PILIHAN ANDA',packageIntro:'Butiran Promosi & Bayaran',selectedProducts:"Produk yang dipilih",paymentNow:"Bayaran semasa",budget:'Bajet bulanan',
   schedule:'Jadual bayaran',savings:'Jumlah penjimatan',contract:'Jumlah kontrak',askWa:'Tanya Jason di WhatsApp',copyLink:'🔗 Buka pautan pelanggan',copyPackage:'📋 Salin ayat pakej',clearPackage:'Kosongkan pakej',removeItem:"Keluarkan",itemRemoved:"Produk dikeluarkan daripada pakej",
-  disclaimer:"Promosi 50% OFF dan RM10 OFF combo ialah pilihan berasingan dan tidak boleh digabungkan. RM10 OFF combo hanya aktif apabila sekurang-kurangnya 2 unit (model sama atau berlainan) memilih promosi RM10 OFF combo. Sila sahkan butiran tawaran sebelum memohon.",
+  disclaimer:"Promosi dan RM10 OFF combo ialah pilihan berasingan dan tidak boleh digabungkan. RM10 OFF combo hanya aktif apabila sekurang-kurangnya 2 unit (model sama atau berlainan) memilih promosi RM10 OFF combo. Sila sahkan butiran tawaran sebelum memohon.",
   footer:"Jason Yang · 011-5972 6619 · LGM122989<br>Gambar produk berdasarkan bahan rujukan yang dibekalkan. Tertakluk pada terma dan syarat.",
   comboHelp:'Pilih tempoh, servis dan promosi untuk setiap produk. Harga pakej akan dikira semula sebelum ditambah.',comboEstimate:'Anggaran bayaran bulan pertama',comboAdd:'Tambah set ke pakej',
   choosePlan:'1. Pilih pelan',choosePromo:'2. Pilih promosi',outright:"Beli terus",oneTime:"bayaran sekali sahaja",noService:'Tanpa servis',qty:'Kuantiti',copy:'Salin ayat',copyTitle:"Salin mesej untuk pelan dan promosi yang dipilih",addPackage:'Tambah ke pakej',
@@ -76,12 +125,12 @@ en:{
   agentNote:'Plan prices are estimates. Jason will confirm promotions and eligibility before application.',
   popularTitle:'POPULAR PACKAGES',popularIntro:'Choose a suggested package as a starting point, then add or remove products to suit your needs.',popularTiny:'Choose a package → adjust term, service & promotion',popularNote:'A suggested package is only a starting point. Before adding it, you can choose the 5/7-year term, service and promotion for each product.',
   homeTitle:'YOUR HOME PACKAGE',homeIntro:'Responsive layout — the 3rd product and beyond stay aligned.',
-  catalogTitle:'Choose your appliances',catalogIntro:'Card prices include applicable November offers. Choose a plan to see the full payment schedule.',priceRef:'November 2026 offers · start 1 Nov',
+  catalogTitle:'Choose your appliances',catalogIntro:'Card prices include applicable offers. Choose a plan to see the full payment schedule.',priceRef:q1?'88% off · selected models · 17/12/26 – 31/03/27':'',
   searchPH:'Search model or product…',sortFeatured:'Sort: Recommended',sortPrice:'Lowest price',sortModel:'Model A–Z',
   shareTitle:'A package selected for you',shareText:'The products, term, service and promotion below were selected based on your request.',editChoice:'Change selection',
   packageTitle:'YOUR SELECTED PACKAGE',packageIntro:'Promotion & Payment Details',selectedProducts:'Selected products',paymentNow:'Payment now',budget:'Monthly budget',
   schedule:'Payment schedule',savings:'Total savings',contract:'Contract total',askWa:'Ask Jason on WhatsApp',copyLink:'🔗 Open customer link',copyPackage:'📋 Copy package message',clearPackage:'Clear package',removeItem:'Remove',itemRemoved:'Product removed from package',
-  disclaimer:'50% promotion and RM10 combo are separate choices and cannot be combined. RM10 combo is active only when at least 2 units (same or different models) both use the RM10 combo package. Please confirm offer details before applying.',
+  disclaimer:'Promotions and RM10 combo are separate choices and cannot be combined. RM10 combo is active only when at least 2 units (same or different models) both use the RM10 combo package. Please confirm offer details before applying.',
   footer:'Jason Yang · 011-5972 6619 · LGM122989<br>Product images are from supplied reference materials. T&C apply.',
   comboHelp:'Choose the term, service and promotion for each product. The package price will be recalculated before adding.',comboEstimate:'Estimated first-month payment',comboAdd:'Add set to package',
   choosePlan:'1. Choose plan',choosePromo:'2. Choose promotion',outright:'Outright',oneTime:'one-time',noService:'No service',qty:'Quantity',copy:'Copy text',copyTitle:'Copy the selected plan and promotion message',addPackage:'Add to package',
@@ -112,12 +161,12 @@ zh:{
   agentNote:'方案价格仅供参考。申请前，Jason 会确认优惠与申请资格。',
   popularTitle:'热门配套',popularIntro:'先选择推荐组合，再按需要增加或删除产品。',popularTiny:'选择配套 → 调整年限、服务与优惠',popularNote:'推荐配套只是起点。加入前，你可为每件产品选择 5/7 年、服务方案与优惠。',
   homeTitle:'你的家电配套',homeIntro:'响应式排列 — 第 3 件及之后的产品会保持整齐对齐。',
-  catalogTitle:'选择你的家电',catalogIntro:'产品卡已包含适用的11月优惠。选择配套查看完整每月付款详情。',priceRef:'2026年11月优惠 · 11月1日开始',
+  catalogTitle:'选择你的家电',catalogIntro:'产品卡已包含适用的优惠。选择配套查看完整每月付款详情。',priceRef:q1?'指定型号享88%折扣 · 17/12/26 – 31/03/27':'',
   searchPH:'搜索型号或产品…',sortFeatured:'排序：推荐',sortPrice:'最低价格',sortModel:'型号 A–Z',
   shareTitle:'为你挑选的配套',shareText:'以下产品、年限、服务和优惠是根据你的需求预先选择。',editChoice:'修改选择',
   packageTitle:'选择的配套',packageIntro:'配套优惠与付款详情',selectedProducts:'已选产品',paymentNow:'目前月费',budget:'每月预算',
   schedule:'每月付款详情',savings:'总共可省下',contract:'合约总额',askWa:'WhatsApp 咨询 Jason',copyLink:'🔗 打开客户链接',copyPackage:'📋 复制配套文案',clearPackage:'清空配套',removeItem:'移除',itemRemoved:'已从配套移除产品',
-  disclaimer:'50% 优惠与 RM10 组合优惠为不同方案，不可叠加。RM10 组合优惠只有在至少 2 台产品（相同或不同型号）都选择 RM10 combo 时才生效。申请前请确认优惠详情。',
+  disclaimer:'各项优惠与 RM10 组合优惠为不同方案，不可叠加。RM10 组合优惠只有在至少 2 台产品（相同或不同型号）都选择 RM10 combo 时才生效。申请前请确认优惠详情。',
   footer:'Jason Yang · 011-5972 6619 · LGM122989<br>产品图片来自所提供的参考资料。须符合条款与条件。',
   comboHelp:'为每件产品选择年限、服务和优惠。加入前会重新计算配套价格。',comboEstimate:'首月预计月费',comboAdd:'加入整套配套',
   choosePlan:'1. 选择方案',choosePromo:'2. 选择优惠',outright:'直接购买',oneTime:'一次性付款',noService:'无服务',qty:'数量',copy:'复制文案',copyTitle:'复制所选方案与优惠的文案',addPackage:'加入配套',
@@ -161,7 +210,7 @@ function promoLocalized(p,field){
   const k=currentLang==='zh'?field+'Zh':currentLang==='en'?field+'En':field+'Ms';
   return p[k]??p[field]??'';
 }
-function promoLabel(p){return promoLabelById(p?.id||'',promoLocalized(p,'label'));}
+function promoLabel(p){return revised&&['half9','half12'].includes(p?.id)?promoLabelById(p.id)+' · ≤ 31/12/26': promoLabelById(p?.id||'',promoLocalized(p,'label'));}
 function promoDescription(p){return promoDescById(p?.id||'',promoLocalized(p,'description'));}
 function promoIsLive(p){
   if(!p||p.id==='standard')return true;
@@ -171,7 +220,8 @@ function promoIsLive(p){
   if(p.validTo&&now>new Date(p.validTo+'T23:59:59+08:00').getTime())return false;
   return true;
 }
-function livePromos(product){
+function livePromos(product,plan=product?.plans?.[0]){
+  if(revised)return campaignOffers(product,plan);
   const live=(product?.promos||[]).filter(p=>promoIsLive(p));
   const hasLiveHalf12=live.some(p=>p.type==='percent'&&Number(p.value)===50&&Number(p.months)===12);
   let out=live.filter(p=>!(hasLiveHalf12&&p.type==='percent'&&Number(p.value)===50&&Number(p.months)===9));
@@ -182,24 +232,25 @@ function livePromos(product){
   }
   return out;
 }
-function defaultQuotePromo(product){
-  const offers=livePromos(product);
+function defaultQuotePromo(product,plan){
+  const offers=livePromos(product,plan);
+  if(revised)return offers.find(x=>['dual88','fest14','washerOff','wave','half9','half12','stanbyLaunch119'].includes(x.id))?.id||offers.find(x=>x.id==='standard')?.id||offers[0]?.id||'standard';
   if(product.defaultPromoId && offers.some(p=>p.id===product.defaultPromoId)) return product.defaultPromoId;
   return offers.find(p=>p.id==='laundry150'&&!p.bundleProductId)?.id
     ||offers.find(p=>p.id==='half12')?.id
     ||offers.find(p=>['rm20nov','rm5nov'].includes(p.id))?.id
     ||'standard';
 }
-function promoObj(product,id){return livePromos(product).find(p=>p.id===id)||{id:'standard',type:'none'};}
+function promoObj(product,id,plan){return livePromos(product,plan).find(p=>p.id===id)||{id:'standard',type:'none'};}
 function promoPrice(product,plan,promoId,month,{comboActive=true,pairActive=true,specialComboActive=false,artcoolWasherBonus=false}={}){
-  let m=Number(plan?.monthly)||0;const p=promoObj(product,promoId);
+  let m=Number(plan?.monthly)||0;const p=promoObj(product,promoId,plan);
   const within=!p.months||month<=Number(p.months);
   if(p.type==='percent'&&within){
     const unitPrice=m*(1-(Number(p.value)||0)/100);
     m=p.roundUp?Math.ceil(unitPrice):Math.round(unitPrice);
   }
   if(p.type==='fixed'&&within){
-    if(['tv15nov','rac15nov'].includes(p.id)&&!specialComboActive)return m;
+    if(['tv15nov','rac15nov','wavePair'].includes(p.id)&&!specialComboActive)return m;
     if(p.id==='combo10'&&!comboActive)return m;
     if(p.id==='airpair15'&&!pairActive)return m;
     m=Math.max(0,m-(Number(p.value)||0));
@@ -336,7 +387,7 @@ function openComboRefine(id){
   const d=comboPresetData(preset);
   if(d.blocked)return toast(tr('notAvailable'));
   activeComboPreset=preset;
-  comboDraft=d.items.map(x=>({product:x.product,years:Number(x.plan.years),service:x.plan.service,promo:defaultQuotePromo(x.product)}));
+  comboDraft=d.items.map(x=>({product:x.product,years:Number(x.plan.years),service:x.plan.service,promo:defaultQuotePromo(x.product,x.plan)}));
   $('comboModalTag').textContent=preset.tag;
   $('comboModalTitle').textContent=comboName(preset);
   $('comboModalSub').textContent=comboDesc(preset);
@@ -352,12 +403,13 @@ function renderComboRefine(){
     const services=[...new Set(d.product.plans.filter(p=>Number(p.years)===Number(d.years)).map(p=>p.service))];
     if(!services.includes(d.service))d.service=services[0];
     const plan=comboPlanFor(d);
+    if(!livePromos(d.product,plan).some(p=>p.id===d.promo))d.promo=defaultQuotePromo(d.product,plan);
     return '<article class="combo-refine-card">'+
       '<div class="combo-refine-product"><div class="combo-refine-img">'+visual(d.product)+'</div><div><b>'+esc(d.product.code)+'</b><span>'+esc(d.product.name)+'</span><strong>'+money(plan.monthly)+'/'+esc(tr('month'))+' '+esc(tr('standard'))+'</strong></div></div>'+
       '<div class="combo-refine-fields">'+
         '<label>'+esc(tr('period'))+'<select class="select combo-years" data-i="'+i+'">'+years.map(y=>'<option value="'+y+'" '+(Number(d.years)===y?'selected':'')+'>'+y+' '+esc(tr('years'))+'</option>').join('')+'</select></label>'+
         '<label>'+esc(tr('service'))+'<select class="select combo-service" data-i="'+i+'">'+services.map(v=>'<option value="'+esc(v)+'" '+(d.service===v?'selected':'')+'>'+esc(serviceLabel(v))+'</option>').join('')+'</select></label>'+
-        '<label>'+esc(tr('promotion'))+'<select class="select combo-promo" data-i="'+i+'">'+livePromos(d.product).map(p=>'<option value="'+p.id+'" '+(d.promo===p.id?'selected':'')+'>'+esc(promoLabel(p))+'</option>').join('')+'</select></label>'+
+        '<label>'+esc(tr('promotion'))+'<select class="select combo-promo" data-i="'+i+'">'+livePromos(d.product,plan).map(p=>'<option value="'+p.id+'" '+(d.promo===p.id?'selected':'')+'>'+esc(promoLabel(p))+'</option>').join('')+'</select></label>'+
       '</div>'+
     '</article>';
   }).join('');
@@ -479,9 +531,10 @@ function renderProducts(){
    const blocked=stopSubmission(p);
    const paused=currentLang==='zh'?'暂停接受订单':currentLang==='en'?'Orders temporarily paused':'Tempahan dihentikan sementara';
    const outrightButton=p.outrightOptions.length?'<button class="addbtn outright-btn" data-id="'+p.id+'" '+(blocked?'disabled':'')+'>'+esc(tr('outright'))+' · '+money(Math.min(...p.outrightOptions.map(o=>o.upfront)))+' · '+esc(tr('oneTime'))+'</button>':'';
-   const quotePromo=defaultQuotePromo(p);
+   const bestPlan=plansForYears(p).reduce((a,b)=>!a||promoPrice(p,b,defaultQuotePromo(p,b),1)<promoPrice(p,a,defaultQuotePromo(p,a),1)?b:a,null);
+   const quotePromo=defaultQuotePromo(p,bestPlan);
    const quoteFrom=pending?0:Math.min(...plansForYears(p).map(plan=>promoPrice(p,plan,quotePromo,1)));
-   const offerCaption=quotePromo==='standard'?'':'<small>'+esc(promoLabel(promoObj(p,quotePromo)))+'</small>';
+   const offerCaption=quotePromo==='standard'?'':'<small>'+esc(promoLabel(promoObj(p,quotePromo,bestPlan)))+'</small>';
    const priceHtml=pending
      ?'<div class="price pending-price"><div><small>'+esc(tr('pricePending'))+'</small></div></div>'
      :'<div class="price"><div><small>'+esc(tr('from'))+'</small><strong>'+money(quoteFrom)+'</strong><em>/'+esc(tr('month'))+'</em>'+offerCaption+'</div></div>';
@@ -491,7 +544,7 @@ function renderProducts(){
  $('products').querySelectorAll('.addbtn:not(:disabled)').forEach(b=>b.onclick=()=>openProduct(b.dataset.id,b.classList.contains('outright-btn')));
 }
 function allPlans(product){return [...(product?.plans||[]),...(product?.outrightOptions||[])];}
-function openProduct(id,outright=false){activeProduct=CATALOG.find(x=>x.id===id);const plans=allPlans(activeProduct);if(!activeProduct||!plans.length||stopSubmission(activeProduct))return;const matching=plansForYears(activeProduct);const quote=defaultQuotePromo(activeProduct);chosenPlan=(outright?plans.find(p=>p.outright):null)||(activeYears==='All'?plans.find(p=>!p.outright):matching.reduce((best,p)=>!best||promoPrice(activeProduct,p,quote,1)<promoPrice(activeProduct,best,quote,1)?p:best,null))||plans[0];chosenPromo=outright?'standard':quote;$('qtyInput').value=1;$('modalModel').textContent=activeProduct.code;$('modalSub').textContent=activeProduct.name+(orderNotice(activeProduct)?' · '+orderNotice(activeProduct):'');renderPlans();renderPromos();$('modalAdd').disabled=stopSubmission(activeProduct);$('modal').showModal();}
+function openProduct(id,outright=false){activeProduct=CATALOG.find(x=>x.id===id);const plans=allPlans(activeProduct);if(!activeProduct||!plans.length||stopSubmission(activeProduct))return;const matching=plansForYears(activeProduct);const quote=defaultQuotePromo(activeProduct);chosenPlan=(outright?plans.find(p=>p.outright):null)||(activeYears==='All'&&!revised?plans.find(p=>!p.outright):matching.reduce((best,p)=>!best||promoPrice(activeProduct,p,quote,1)<promoPrice(activeProduct,best,quote,1)?p:best,null))||plans[0];chosenPromo=outright?'standard':quote;$('qtyInput').value=1;$('modalModel').textContent=activeProduct.code;$('modalSub').textContent=activeProduct.name+(orderNotice(activeProduct)?' · '+orderNotice(activeProduct):'');renderPlans();renderPromos();$('modalAdd').disabled=stopSubmission(activeProduct);$('modal').showModal();}
 window.closeModal=()=>$('modal').close();
 window.stepQty=d=>{const q=$('qtyInput');q.value=Math.max(1,Math.min(9,(Number(q.value)||1)+d));renderSelectionPreview();};
 function renderPlans(){
@@ -540,7 +593,7 @@ function promoDescriptionPoints(p){
 }
 
 function renderPromos(){
-  const promos=chosenPlan?.outright?[promoObj(activeProduct,'standard')]:livePromos(activeProduct);
+  const promos=chosenPlan?.outright?[promoObj(activeProduct,'standard')]:livePromos(activeProduct,chosenPlan);
   if(!promos.some(p=>p.id===chosenPromo))chosenPromo=promos[0]?.id||'standard';
   let info='';
   if(activeProduct?.doubleMatchEligible){
@@ -551,7 +604,7 @@ function renderPromos(){
     }
   }
   $('promoGrid').innerHTML=info+promos.map(p=>'<button class="promo-card '+(p.id===chosenPromo?'active':'')+'" data-id="'+p.id+'"><b>'+esc(promoLabel(p))+'</b><span class="promo-description-points">'+promoDescriptionPoints(p)+'</span></button>').join('');
-  $('promoGrid').querySelectorAll('.promo-card').forEach(b=>b.onclick=()=>{chosenPromo=b.dataset.id;if(promoObj(activeProduct,chosenPromo).bundleProductId){chosenPlan=activeProduct.plans.find(p=>p.years===5&&p.service==='Combine Maintenance');renderPlans();}renderPromos();});
+  $('promoGrid').querySelectorAll('.promo-card').forEach(b=>b.onclick=()=>{chosenPromo=b.dataset.id;if(promoObj(activeProduct,chosenPromo,chosenPlan).bundleProductId){chosenPlan=activeProduct.plans.find(p=>p.years===5&&p.service==='Combine Maintenance');renderPlans();}renderPromos();});
   renderSelectionPreview();
 }
 function renderSelectionPreview(){
@@ -561,7 +614,7 @@ function renderSelectionPreview(){
   const qty=Math.max(1,Math.min(9,Math.floor(Number($('qtyInput').value)||1)));
   const item=selectedPackageItem(activeProduct,chosenPlan,chosenPromo,qty);
   const context=[...cart,item];
-  const promo=promoObj(item.product,item.promo);
+  const promo=promoObj(item.product,item.promo,item.plan);
   const inactive=(item.promo==='combo10'&&comboUnitCount(context)<2)||!specialComboEligible(item,context)||(item.promo==='airpair15'&&!pairPromoEligible(item,context));
   const rows=item.plan.outright
     ?'<div class="selection-price-row"><span>'+esc(tr('oneTime'))+'</span><strong>'+money((Number(item.plan.upfront)||0)*qty)+'</strong></div>'
@@ -574,8 +627,8 @@ function renderSelectionPreview(){
 }
 
 function specialComboEligible(item,items){
-  if(!['tv15nov','rac15nov'].includes(item.promo))return true;
-  return items.reduce((n,x)=>n+(x.promo===item.promo&&!x.plan?.outright&&promoObj(x.product,x.promo).id===item.promo?Number(x.qty)||1:0),0)>=2;
+  if(!['tv15nov','rac15nov','wavePair'].includes(item.promo))return true;
+  return items.reduce((n,x)=>n+(x.promo===item.promo&&!x.plan?.outright&&promoObj(x.product,x.promo,x.plan).id===item.promo?Number(x.qty)||1:0),0)>=2;
 }
 function comboUnitCount(items){return items.reduce((total,item)=>total+((item.promo==='combo10'||(item.product?.id==='tv-stanbyme2max'&&item.promo==='stanbyLaunch119'&&promoIsLive({validFrom:'2026-12-10'})))&&!item.plan?.outright?Math.max(1,Math.floor(Number(item.qty)||1)):0),0);}
 function comboCartUnitCount(){return comboUnitCount(cart);}
@@ -586,7 +639,7 @@ function pairPromoEligible(item,items=cart){
   return items.some(x=>String(x.product?.code||'').split('.')[0].toUpperCase()===target);
 }
 function promoLabelFor(item){
-  const p=promoObj(item.product,item.promo);let label=promoLabel(p);
+  const p=promoObj(item.product,item.promo,item.plan);let label=promoLabel(p);
   if(!specialComboEligible(item,cart))label+=' — '+(currentLang==='zh'?'需2台符合条件的同类产品':currentLang==='en'?'needs 2 eligible units in the same category':'perlu 2 unit layak dalam kategori sama');
   if(item.promo==='combo10'&&!comboEligible())label+=' — '+tr('comboInactive');
   if(comboEligible()&&isArtcoolWasherCombo(item,cart))label+=(currentLang==='zh'?' + 自动减RM5':currentLang==='en'?' + RM5 automatic ARTCOOL bonus':' + tambahan RM5 automatik');
@@ -823,9 +876,9 @@ function selectedCopywriting(){
   const item=selectedPackageItem(activeProduct,chosenPlan,chosenPromo,Math.max(1,Math.min(9,Number($('qtyInput').value)||1)));
   const context=[...cart,item];
   const price=(x,month)=>x.plan.outright?(month===1?(Number(x.plan.upfront)||0)*x.qty:0):
-    promoPrice(x.product,x.plan,x.promo,month,{comboActive:comboUnitCount(context)>=2,pairActive:true,specialComboActive:true,artcoolWasherBonus:isArtcoolWasherCombo(x,context)})*x.qty;
-  const promo=promoObj(activeProduct,chosenPromo);
-  let text=packageCopywriting([item],price,x=>promoLabel(promoObj(x.product,x.promo)),false);
+    promoPrice(x.product,x.plan,x.promo,month,{comboActive:comboUnitCount(context)>=2,pairActive:true,specialComboActive:specialComboEligible(x,context),artcoolWasherBonus:isArtcoolWasherCombo(x,context)})*x.qty;
+  const promo=promoObj(activeProduct,chosenPromo,chosenPlan);
+  let text=packageCopywriting([item],price,x=>promoLabel(promoObj(x.product,x.promo,x.plan)),false);
   if(['combo10','existing10','airpair15','tv15nov','rac15nov'].includes(promo.id))text+='\n\n'+promoDescription(promo);
   if(isArtcoolWasherCombo(item,context))text+='\n'+artcoolBonusText();
   return text;
@@ -842,8 +895,8 @@ function sharedItemPricing(item){
   const original=(Number(item.plan.monthly)||0)*item.qty;
   const discounted=monthlyFor(item,1),perMonth='/'+esc(tr('month'));
   if(!(discounted<original))return '<div class="shared-item-pricing"><strong class="shared-price standard">'+money(original)+perMonth+'</strong></div>';
-  const offer=promoObj(item.product,item.promo),savingPct=original>0?Math.round((original-discounted)/original*100):0;
-  const badge=offer.type==='percent'?'-'+savingPct+'%':money(original-discounted)+' OFF';
+  const offer=promoObj(item.product,item.promo,item.plan),savingPct=original>0?Math.round((original-discounted)/original*100):0;
+  const badge=offer.type==='percent'?'-'+offer.value+'%':money(original-discounted)+' OFF';
   return '<div class="shared-item-pricing"><del class="shared-original">'+money(original)+perMonth+'</del><strong class="shared-price">'+money(discounted)+perMonth+'</strong><span class="shared-discount">'+esc(badge)+'</span></div>';
 }
 function renderCart(){
@@ -878,7 +931,7 @@ function renderCart(){
   renderSchedule();budgetCheck();syncUrl(false);
 }
 function paymentMonthRange(start,end){return currentLang==='zh'?'第'+start+(end>start?'至第'+end:'')+'个月':tr('monthWord')+' '+start+(end>start?'–'+end:'');}
-function renderSchedule(){const units=totalUnits(),maxMonths=Math.max(...cart.map(x=>planMonths(x.plan))),cuts=new Set([1,maxMonths+1]);cart.forEach(x=>{const p=promoObj(x.product,x.promo);if(p.months)cuts.add(Number(p.months)+1);cuts.add(planMonths(x.plan)+1);});const pts=[...cuts].filter(n=>n>=1&&n<=maxMonths+1).sort((a,b)=>a-b);let rows=[],total=0,standard=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1]-1;if(a>b)continue;const m=cart.reduce((s,x)=>a<=planMonths(x.plan)?s+monthlyFor(x,a):s,0),normal=cart.reduce((s,x)=>a<=planMonths(x.plan)?s+(Number(x.plan.monthly)||0)*x.qty:s,0),months=b-a+1;total+=m*months;standard+=normal*months;rows.push('<div class="schedule-row"><span class="schedule-period">'+esc(paymentMonthRange(a,b))+'</span><div class="schedule-pricing'+(m<normal?' is-discounted':'')+'">'+(m<normal?'<del class="schedule-price-old">'+money(normal)+'/'+esc(tr('month'))+'</del>':'')+'<b>'+money(m)+'/'+esc(tr('month'))+'</b></div></div>');}$('scheduleRows').innerHTML=rows.join('')+(comboCartUnitCount()===1?'<div class="schedule-row combo-warning"><span>RM10 OFF combo</span><b>'+esc(tr('notActiveAdd'))+'</b></div>':'');$('saving').textContent=money(Math.max(0,standard-total));$('contractTotal').textContent=money(total);}
+function renderSchedule(){const units=totalUnits(),maxMonths=Math.max(...cart.map(x=>planMonths(x.plan))),cuts=new Set([1,maxMonths+1]);cart.forEach(x=>{const p=promoObj(x.product,x.promo,x.plan);if(p.months)cuts.add(Number(p.months)+1);cuts.add(planMonths(x.plan)+1);});const pts=[...cuts].filter(n=>n>=1&&n<=maxMonths+1).sort((a,b)=>a-b);let rows=[],total=0,standard=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1]-1;if(a>b)continue;const m=cart.reduce((s,x)=>a<=planMonths(x.plan)?s+monthlyFor(x,a):s,0),normal=cart.reduce((s,x)=>a<=planMonths(x.plan)?s+(Number(x.plan.monthly)||0)*x.qty:s,0),months=b-a+1;total+=m*months;standard+=normal*months;rows.push('<div class="schedule-row"><span class="schedule-period">'+esc(paymentMonthRange(a,b))+'</span><div class="schedule-pricing'+(m<normal?' is-discounted':'')+'">'+(m<normal?'<del class="schedule-price-old">'+money(normal)+'/'+esc(tr('month'))+'</del>':'')+'<b>'+money(m)+'/'+esc(tr('month'))+'</b></div></div>');}$('scheduleRows').innerHTML=rows.join('')+(comboCartUnitCount()===1?'<div class="schedule-row combo-warning"><span>RM10 OFF combo</span><b>'+esc(tr('notActiveAdd'))+'</b></div>':'');$('saving').textContent=money(Math.max(0,standard-total));$('contractTotal').textContent=money(total);}
 function budgetCheck(){const budget=Number($('budget')?.value)||0,cur=Number($('currentMonthly')?.textContent.replace(/[^\d.]/g,''))||0,e=$('budgetResult');if(!cart.length){e.textContent=tr('buildToCompare');e.className='budget-result';return;}if(cur<=budget){e.textContent=tr('withinBudget',{amount:money(budget-cur)});e.className='budget-result ok';}else{e.textContent=tr('overBudget',{amount:money(cur-budget)});e.className='budget-result over';}}
 // Retrieves only product submission status (no warehouse balances or stock quantities).
 async function loadSubmissionStatuses(){
@@ -979,8 +1032,8 @@ async function loadFromUrl(){
       const p=CATALOG.find(y=>y.id===x.id);if(!p)return null;
       const plans=allPlans(p);const exact=plans.find(pl=>Number(pl.years)===Number(x.years)&&pl.service===x.service&&Number(pl.monthly||0)===Number(x.monthly||0)&&Number(pl.upfront||0)===Number(x.upfront||0));
       const plan=exact||plans[x.plan]||plans[0];if(!plan)return null;
-      const requestedPromo=x.promo==='half12' && p.defaultPromoId==='half9' ? 'half9' : x.promo;
-      return {key:Date.now()+Math.random(),product:p,plan:{...plan},promo:requestedPromo==='half9'&&livePromos(p).some(z=>z.id==='half12')?'half12':p.promos.some(z=>z.id===requestedPromo)?requestedPromo:'standard',qty:Math.max(1,Math.min(9,Number(x.qty)||1))};
+      const requestedPromo=!revised&&x.promo==='half12' && p.defaultPromoId==='half9' ? 'half9' : x.promo;
+      return {key:Date.now()+Math.random(),product:p,plan:{...plan},promo:livePromos(p,plan).some(z=>z.id===requestedPromo)?requestedPromo:'standard',qty:Math.max(1,Math.min(9,Number(x.qty)||1))};
     }).filter(Boolean);
   }catch(e){
     console.warn('Unable to load customer quotation link',e);
@@ -1111,7 +1164,7 @@ async function wa(){
   // Reserve the popup in the click handler before the asynchronous short-link lookup.
   const popup=window.open('about:blank','_blank');
   const lines=[tr('waIntro')];
-  cart.forEach(x=>lines.push('• '+x.qty+'x '+x.product.code+' — '+x.plan.years+(currentLang==='zh'?'年':'Y')+' '+serviceLabel(x.plan.service)+' — '+promoLabelById(x.promo,(x.product.promos.find(p=>p.id===x.promo)||{}).label||'')));
+  cart.forEach(x=>lines.push('• '+x.qty+'x '+x.product.code+' — '+x.plan.years+(currentLang==='zh'?'年':'Y')+' '+serviceLabel(x.plan.service)+' — '+promoLabel(promoObj(x.product,x.promo,x.plan))));
   const link=cart.length?(await customerShareUrl()).url:location.href;
   lines.push(tr('estimateNow')+': '+$('currentMonthly').textContent+'/'+tr('month'),link);
   const target='https://wa.me/601159726619?text='+encodeURIComponent(lines.join('\n'));
