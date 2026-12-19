@@ -39,7 +39,11 @@ function campaignOffers(p,plan){
     if(['GXJB18JBQRC','GXJB18HBGVR'].includes(k))fixed(14);
     if(k==='F2515RNTKAR'||k==='FX1412S5GR')fixed(years===7&&k==='FX1412S5GR'?14:20,'washerOff');
     if('S3-Q09JAYPP S3-Q12JAYPP S3-Q18KAYPA S3-Q24KLYPA S3-Q120AGZB S3-Q2412GZC'.split(' ').includes(k)&&years===5){
-      fixed(5,'wave');fixed(15,'wavePair','RM15 OFF · 2+ AC');
+      offers.push({...terms,id:'wave',type:'fixed',value:5,label:'RM5 OFF + RM10 combo',
+        labelEn:'RM5 OFF · RM15 OFF with any second item',labelMs:'RM5 OFF · RM15 OFF dengan mana-mana produk kedua',labelZh:'单台减 RM5 · 任意搭配共减 RM15',
+        descriptionEn:'Save RM5/month for the full term. Add any other subscription for another RM10/month off this aircond. Through 31 Mar 2027.',
+        descriptionMs:'Jimat RM5/bulan sepanjang pelan. Tambah sebarang langganan lain untuk diskaun tambahan RM10/bulan pada aircond ini. Sehingga 31 Mac 2027.',
+        descriptionZh:'全期每月减 RM5。搭配任意另一台订阅产品，此空调每月再减 RM10。活动截至2027年3月31日。'});
     }
   }
   if(effectiveDay<='2026-12-31'){
@@ -50,7 +54,7 @@ function campaignOffers(p,plan){
   }
   const base=p.promos.filter(x=>promoIsLive(x)&&x.value!==50&&!['half9','half12'].includes(x.id)&&
     !(years===7&&k.startsWith('WT')&&['combo10','existing10'].includes(x.id)));
-  return [...offers,...base];
+  return [...offers,...base.filter(x=>x.id!=='combo10'||!offers.some(o=>o.id==='wave'))];
 }
 
 const checkDay=()=>{if(localDay()!==effectiveDay)location.reload()};
@@ -95,7 +99,7 @@ ms:{
   shareTitle:'Pakej khas untuk anda',shareText:"Produk, tempoh, servis dan promosi ini dipilih mengikut keperluan anda.",editChoice:'Ubah pilihan',
   packageTitle:'PAKEJ PILIHAN ANDA',packageIntro:'Butiran Promosi & Bayaran',selectedProducts:"Produk yang dipilih",paymentNow:"Bayaran semasa",budget:'Bajet bulanan',
   schedule:'Jadual bayaran',savings:'Jumlah penjimatan',contract:'Jumlah kontrak',askWa:'Tanya Jason di WhatsApp',copyLink:'🔗 Buka pautan pelanggan',copyPackage:'📋 Salin ayat pakej',clearPackage:'Kosongkan pakej',removeItem:"Keluarkan",itemRemoved:"Produk dikeluarkan daripada pakej",
-  disclaimer:"Promosi dan RM10 OFF combo ialah pilihan berasingan dan tidak boleh digabungkan. RM10 OFF combo hanya aktif apabila sekurang-kurangnya 2 unit (model sama atau berlainan) memilih promosi RM10 OFF combo. Sila sahkan butiran tawaran sebelum memohon.",
+  disclaimer:'RM10 OFF combo memerlukan 2 unit combo. Aircond RM5 OFF dikira sebagai unit combo. Tambah sebarang langganan untuk jimat RM15/bulan pada aircond.',
   footer:"Jason Yang · 011-5972 6619 · LGM122989<br>Gambar produk berdasarkan bahan rujukan yang dibekalkan. Tertakluk pada terma dan syarat.",
   comboHelp:'Pilih tempoh, servis dan promosi untuk setiap produk. Harga pakej akan dikira semula sebelum ditambah.',comboEstimate:'Anggaran bayaran bulan pertama',comboAdd:'Tambah set ke pakej',
   choosePlan:'1. Pilih pelan',choosePromo:'2. Pilih promosi',outright:"Beli terus",oneTime:"bayaran sekali sahaja",noService:'Tanpa servis',qty:'Kuantiti',copy:'Salin ayat',copyTitle:"Salin mesej untuk pelan dan promosi yang dipilih",addPackage:'Tambah ke pakej',
@@ -103,11 +107,11 @@ ms:{
   noProducts:'Belum ada produk.',startAppliance:"Mulakan dengan satu produk",startAppliance2:'Pilih produk di bawah untuk bina pakej rumah anda.',
   productSelected:'produk dipilih',unit:'unit',model:'model',standard:'standard',period:'Tempoh',service:'Servis',promotion:'Promosi',
   notAvailable:"Belum tersedia",chooseCustomize:"Pilih & sesuaikan",standardPlanFrom:"Harga pelan standard bermula",canCustomize:'boleh ubah tempoh/servis/promosi',
-  comboNeed2:'RM10 OFF combo perlukan sekurang-kurangnya 2 unit (model sama atau berlainan) dalam pakej yang kedua-duanya memilih RM10 OFF combo.',
-  addedPackage:'Ditambah ke pakej',comboAdded:'ditambah ke pakej',comboNeedAnother:"Sudah ditambah. Tambah satu lagi unit dengan promosi RM10 OFF combo untuk aktifkan diskaun.",
+  comboNeed2:'Minimum 2 unit combo termasuk aircond RM5 OFF.',
+  addedPackage:'Ditambah ke pakej',comboAdded:'ditambah ke pakej',comboNeedAnother:'Tambah satu lagi unit combo atau aircond RM5 OFF.',
   promoStandard:'Harga standard',promoHalf9:'50% OFF 9 bulan',promoCombo10:'RM10 OFF combo',promoOctober:'Promosi Oktober / Evergreen · Jason sahkan',promoDw99:'Promosi khas RM99/bulan',promoDw99Desc:'Sah untuk permohonan 1 Okt–31 Dis 2026. Harga biasa RM150/bulan.',
   promoStandardDesc:"Harga biasa tanpa diskaun promosi.",promoHalf9Desc:'⚠︎ Tidak boleh digabungkan dengan promosi RM10 OFF combo.',promoCombo10Desc:'Minimum 2 unit (model sama atau berlainan). ⚠︎ Tidak boleh digabungkan dengan promosi 50% OFF.',promoOctoberDesc:'Helaian pelancaran mengesahkan Promosi Oktober & Evergreen tetapi kadar/tempoh diskaun tidak dinyatakan. Jason akan sahkan tawaran semasa.',
-  comboInactive:"belum aktif (minimum 2 unit combo)",monthWord:'Bulan',notActiveAdd:"Belum aktif — tambah 1 lagi unit dengan RM10 OFF combo",
+  comboInactive:"belum aktif (minimum 2 unit combo)",monthWord:'Bulan',notActiveAdd:'Tambah satu lagi unit combo atau aircond RM5 OFF.',
   withinBudget:"Baki bajet: {amount}/bulan",overBudget:"Melebihi bajet: {amount}/bulan",buildToCompare:"Tambah produk untuk bandingkan bayaran dengan bajet anda.",
   addFirst:"Tambah produk dahulu sebelum jana pautan pelanggan.",linkCopied:"Pautan pelanggan berjaya disalin",linkCopiedFallback:"Pautan penuh disalin kerana pautan pendek tidak dapat dijana",shortLinkUnavailable:"Pautan pakej ini tidak dapat dibuka. Sila minta pautan baharu daripada Jason.",copyLinkPrompt:"Salin pautan pelanggan ini",packageCleared:'Pakej dikosongkan',
   copyDone:"Mesej berjaya disalin",copyFail:"Salin mesej ini",packageMsgTitle:'✨ *PAKEJ LG SUBSCRIBE PILIHAN ANDA*',packageMsgItemPay:'Bayaran',packageMsgSchedule:'💳 *Butiran bayaran bulanan pakej:*',packageMsgSavings:'🎉 *Jumlah penjimatan*',packageMsgLink:'🔗 *Lihat gambar & butiran pakej:*',packageMsgCTA:'Berminat? Boleh terus WhatsApp Jason di 011-5972 6619 😊',packageMsgNote:"Harga dan kelayakan promosi tertakluk pada pengesahan akhir. Terma dan syarat dikenakan.",packageMsgCopied:'Ayat pakej berjaya disalin',packageMsgCopyPrompt:'Salin ayat pakej ini',waIntro:'Hi Jason, saya berminat dengan pakej LG Subscribe ini:',estimateNow:"Anggaran bayaran semasa",
@@ -115,7 +119,7 @@ ms:{
   svcLaundryRV6:'Regular Visit (servis setiap 6 bulan)',svcLaundryRegularDetail:'Servis setiap 6 bulan (2 kali setahun)',svcLaundryCombinedDetail:'Kit servis sendiri dihantar setiap 6 bulan + servis setiap 12 bulan',svcRV:"Regular Visit (servis berkala)",svcRV1:'Regular Visit (servis setiap 12 bulan)',svcRV2:'Regular Visit (servis setiap 6 bulan)',svcRV2Y:'Regular Visit (servis setiap 24 bulan)',svcSS:'Self-Service (servis sendiri)',svcCM:"Combine Maintenance (servis gabungan)",svcSub:'Langganan',
   copyHeadline:'✨ LG Subscribe — {name}',copyModel:'Model: {code}',copyPlan:'Pelan {years} Tahun · {service}',copyNormal:'Harga biasa: {price}/bulan',
   copyHalf9:'🔥 50% OFF untuk 9 bulan pertama: {promo}/bulan\nBulan 10–{end}: {normal}/bulan',
-  copyCombo:'🎁 RM10 OFF Combo: {promo}/bulan\n*Aktif apabila sekurang-kurangnya 2 unit (model sama atau berlainan) memilih pakej RM10 OFF combo.',
+  copyCombo:'🎁 RM10 OFF Combo: {promo}/bulan\n*Minimum 2 unit combo termasuk aircond RM5 OFF.',
   copyStandard:'💳 Bayaran bulanan: {normal}/bulan',copyOctober:"🎉 Promosi Oktober / Evergreen tersedia. Jason akan sahkan kadar promosi semasa.",
   copyPackageIncludes:'Pakej termasuk:',copyDelivery:'🚚 Penghantaran & pemasangan asas percuma',copyServiceLine:'🛠️ Servis: {service}',copyCmKit:'✅️ Kit servis sendiri dihantar percuma setiap 6 bulan',copyCmVisit:'✅️ Servis setiap 12 bulan',copyWpFilter:'✅️ Penapis gantian dihantar setiap 6 bulan',svcWaterRegularDetail:'Servis setiap 6 bulan',svcWaterSelfDetail:'Penapis gantian dihantar setiap 6 bulan untuk ditukar sendiri',svcWaterCombinedDetail:'Penapis gantian dihantar setiap 6 bulan + servis setiap 12 bulan',svcAirRegularDetail:'Servis setiap 12 bulan',svcAirSelfDetail:'Penapis gantian dihantar setiap 12 bulan untuk ditukar sendiri',copyCTA:'Nak saya bantu pilih pakej yang sesuai untuk anda? 😊\nWhatsApp Jason: 011-5972 6619',
   combo_setA_name:'Sejuk + Segar',combo_setA_desc:'Aircond 1.0HP + Peti Sejuk 493L',combo_setB_name:'Segar + Dobi',combo_setB_desc:'Peti Sejuk 493L + Mesin Basuh 12kg',combo_setC_name:'Sejuk + Dobi',combo_setC_desc:'Aircond 1.0HP + Mesin Basuh 12kg',combo_setD_name:'Trio Lengkap Rumah',combo_setD_desc:'Aircond + Peti Sejuk + Mesin Basuh',combo_setE_name:'Duo Dobi',combo_setE_desc:'Mesin Basuh 12kg + Pengering 10kg'
@@ -131,7 +135,7 @@ en:{
   shareTitle:'A package selected for you',shareText:'The products, term, service and promotion below were selected based on your request.',editChoice:'Change selection',
   packageTitle:'YOUR SELECTED PACKAGE',packageIntro:'Promotion & Payment Details',selectedProducts:'Selected products',paymentNow:'Payment now',budget:'Monthly budget',
   schedule:'Payment schedule',savings:'Total savings',contract:'Contract total',askWa:'Ask Jason on WhatsApp',copyLink:'🔗 Open customer link',copyPackage:'📋 Copy package message',clearPackage:'Clear package',removeItem:'Remove',itemRemoved:'Product removed from package',
-  disclaimer:'Promotions and RM10 combo are separate choices and cannot be combined. RM10 combo is active only when at least 2 units (same or different models) both use the RM10 combo package. Please confirm offer details before applying.',
+  disclaimer:'RM10 OFF combo requires two combo units. An RM5 OFF aircond counts as a combo unit. Add any subscription to save RM15/month on that aircond.',
   footer:'Jason Yang · 011-5972 6619 · LGM122989<br>Product images are from supplied reference materials. T&C apply.',
   comboHelp:'Choose the term, service and promotion for each product. The package price will be recalculated before adding.',comboEstimate:'Estimated first-month payment',comboAdd:'Add set to package',
   choosePlan:'1. Choose plan',choosePromo:'2. Choose promotion',outright:'Outright',oneTime:'one-time',noService:'No service',qty:'Quantity',copy:'Copy text',copyTitle:'Copy the selected plan and promotion message',addPackage:'Add to package',
@@ -139,11 +143,11 @@ en:{
   noProducts:'No products yet.',startAppliance:'Start with one appliance',startAppliance2:'Choose a product below to build your home package.',
   productSelected:'products selected',unit:'unit',model:'model',standard:'standard',period:'Term',service:'Service',promotion:'Promotion',
   notAvailable:'Unavailable',chooseCustomize:'Choose & customise',standardPlanFrom:'From standard plan',canCustomize:'term/service/promotion can be changed',
-  comboNeed2:'RM10 OFF combo requires at least 2 units (same or different models) in the package, and both must select RM10 OFF combo.',
-  addedPackage:'Added to package',comboAdded:'added to package',comboNeedAnother:'Added. RM10 combo needs one more item using the same RM10 OFF combo package.',
+  comboNeed2:'Requires two combo units. An RM5 OFF aircond counts.',
+  addedPackage:'Added to package',comboAdded:'added to package',comboNeedAnother:'Add another combo unit or an RM5 OFF aircond.',
   promoStandard:'Standard price',promoHalf9:'50% OFF 9 months',promoCombo10:'RM10 OFF combo',promoOctober:'October / Evergreen promo · Jason confirms',
   promoStandardDesc:'No introductory discount.',promoHalf9Desc:'⚠︎ Cannot be combined with the RM10 OFF combo promotion.',promoCombo10Desc:'Minimum 2 units (same or different models). ⚠︎ Cannot be combined with the 50% OFF promotion.',promoOctoberDesc:'The launch sheet confirms October & Evergreen promotions but does not state the discount amount/duration. Jason will confirm the current offer.',
-  comboInactive:'not active (need 2 combo items)',monthWord:'Month',notActiveAdd:'Not active — add 1 more item using RM10 OFF combo',
+  comboInactive:'not active (need 2 combo items)',monthWord:'Month',notActiveAdd:'Add another combo unit or an RM5 OFF aircond.',
   withinBudget:'Within budget by {amount}/month',overBudget:'Over budget by {amount}/month',buildToCompare:'Build your package to compare with budget.',
   addFirst:'Add a product before generating a customer link.',linkCopied:'Customer link copied',linkCopiedFallback:'Full link copied because short-link service is unavailable',shortLinkUnavailable:'This package link is unavailable. Please ask Jason for a new link.',copyLinkPrompt:'Copy this customer link',packageCleared:'Package cleared',
   copyDone:'Message copied',copyFail:'Copy this message',packageMsgTitle:'✨ *YOUR LG SUBSCRIBE PACKAGE*',packageMsgItemPay:'Payment',packageMsgSchedule:'💳 *Package monthly payment details:*',packageMsgSavings:'🎉 *Total savings*',packageMsgLink:'🔗 *View package photos & details:*',packageMsgCTA:'Interested? WhatsApp Jason at 011-5972 6619 😊',packageMsgNote:'Prices and promotion eligibility are subject to final confirmation. T&Cs apply.',packageMsgCopied:'Package message copied',packageMsgCopyPrompt:'Copy this package message',waIntro:'Hi Jason, I am interested in this LG Subscribe package:',estimateNow:'Estimated now',
@@ -151,7 +155,7 @@ en:{
   svcLaundryRV6:'Regular Visit every 6 months',svcLaundryRegularDetail:'Service every 6 months (twice yearly)',svcLaundryCombinedDetail:'Self-care kit every 6 months + Service every 12 months',svcRV:'Regular Visit',svcRV1:'Service every 12 months',svcRV2:'Service every 6 months',svcRV2Y:'Service every 24 months',svcSS:'Self-Service',svcCM:'Combined Maintenance',svcSub:'Subscription',
   copyHeadline:'✨ LG Subscribe — {name}',copyModel:'Model: {code}',copyPlan:'{years}-Year Plan · {service}',copyNormal:'Normal price: {price}/month',
   copyHalf9:'🔥 50% OFF for the first 9 months: {promo}/month\nMonth 10–{end}: {normal}/month',
-  copyCombo:'🎁 RM10 OFF Combo: {promo}/month\n*Active when at least 2 units (same or different models) select the RM10 OFF combo package.',
+  copyCombo:'🎁 RM10 OFF Combo: {promo}/month\n*Requires two combo units. An RM5 OFF aircond counts.',
   copyStandard:'💳 Monthly payment: {normal}/month',copyOctober:'🎉 October / Evergreen promotion is available. Jason will confirm the current promotional rate.',
   copyPackageIncludes:'Package includes:',copyDelivery:'🚚 Free delivery & basic installation',copyServiceLine:'🛠️ Service: {service}',copyCmKit:'✅️ Complimentary self-service kit delivered every 6 months',copyCmVisit:'✅️ Service every 12 months',copyWpFilter:'✅️ Replacement filters delivered every 6 months',svcWaterRegularDetail:'Service every 6 months',svcWaterSelfDetail:'Replacement filters delivered every 6 months for self-replacement',svcWaterCombinedDetail:'Replacement filters delivered every 6 months + Service every 12 months',svcAirRegularDetail:'Service every 12 months',svcAirSelfDetail:'Replacement filters delivered every 12 months for self-replacement',copyCTA:'Want me to help choose the most suitable package for you? 😊\nWhatsApp Jason: 011-5972 6619',
   combo_setA_name:'Cool + Fresh',combo_setA_desc:'1.0HP Air Conditioner + 493L Refrigerator',combo_setB_name:'Fresh + Laundry',combo_setB_desc:'493L Refrigerator + 12kg Washer',combo_setC_name:'Cool + Laundry',combo_setC_desc:'1.0HP Air Conditioner + 12kg Washer',combo_setD_name:'Whole Home Trio',combo_setD_desc:'Air Conditioner + Refrigerator + Washer',combo_setE_name:'Laundry Duo',combo_setE_desc:'12kg Washer + 10kg Dryer'
@@ -167,7 +171,7 @@ zh:{
   shareTitle:'为你挑选的配套',shareText:'以下产品、年限、服务和优惠是根据你的需求预先选择。',editChoice:'修改选择',
   packageTitle:'选择的配套',packageIntro:'配套优惠与付款详情',selectedProducts:'已选产品',paymentNow:'目前月费',budget:'每月预算',
   schedule:'每月付款详情',savings:'总共可省下',contract:'合约总额',askWa:'WhatsApp 咨询 Jason',copyLink:'🔗 打开客户链接',copyPackage:'📋 复制配套文案',clearPackage:'清空配套',removeItem:'移除',itemRemoved:'已从配套移除产品',
-  disclaimer:'各项优惠与 RM10 组合优惠为不同方案，不可叠加。RM10 组合优惠只有在至少 2 台产品（相同或不同型号）都选择 RM10 combo 时才生效。申请前请确认优惠详情。',
+  disclaimer:'至少两台组合产品，含减 RM5 的空调。 减 RM5 的空调也算组合产品。搭配任意另一台订阅产品，空调每月共减 RM15。',
   footer:'Jason Yang · 011-5972 6619 · LGM122989<br>产品图片来自所提供的参考资料。须符合条款与条件。',
   comboHelp:'为每件产品选择年限、服务和优惠。加入前会重新计算配套价格。',comboEstimate:'首月预计月费',comboAdd:'加入整套配套',
   choosePlan:'1. 选择方案',choosePromo:'2. 选择优惠',outright:'直接购买',oneTime:'一次性付款',noService:'无服务',qty:'数量',copy:'复制文案',copyTitle:'复制所选方案与优惠的文案',addPackage:'加入配套',
@@ -175,11 +179,11 @@ zh:{
   noProducts:'尚未选择产品。',startAppliance:'从一件家电开始',startAppliance2:'从下方选择产品，建立你的家电配套。',
   productSelected:'件产品已选择',unit:'件',model:'型号',standard:'标准价',period:'年限',service:'服务',promotion:'优惠',
   notAvailable:'暂不可用',chooseCustomize:'选择并调整',standardPlanFrom:'标准方案起',canCustomize:'可更改年限/服务/优惠',
-  comboNeed2:'RM10 OFF 组合优惠需要至少 2 台产品（相同或不同型号），而且两件都必须选择 RM10 OFF combo。',
-  addedPackage:'已加入配套',comboAdded:'已加入配套',comboNeedAnother:'已加入。RM10 combo 还需要另一件产品选择相同 RM10 OFF combo 才会生效。',
+  comboNeed2:'至少两台组合产品，含减 RM5 的空调。',
+  addedPackage:'已加入配套',comboAdded:'已加入配套',comboNeedAnother:'请再加入一台组合产品或减 RM5 的空调。',
   promoStandard:'标准价格',promoHalf9:'首9个月享有50%折扣',promoCombo10:'RM10 OFF 组合优惠',promoOctober:'10 月 / Evergreen 优惠 · Jason 确认',
   promoStandardDesc:'没有首期折扣。',promoHalf9Desc:'⚠︎ 不可与 RM10 OFF combo 优惠同时使用。',promoCombo10Desc:'至少选购 2 台（相同或不同型号）。⚠︎ 不可与 50% OFF 优惠同时使用。',promoOctoberDesc:'新品资料确认有 10 月及 Evergreen 优惠，但没有注明折扣金额/期限。Jason 会确认当前优惠。',
-  comboInactive:'尚未生效（需 2 件 combo 产品）',monthWord:'第',notActiveAdd:'尚未生效 — 再加入 1 件使用 RM10 OFF combo 的产品',
+  comboInactive:'尚未生效（需 2 件 combo 产品）',monthWord:'第',notActiveAdd:'请再加入一台组合产品或减 RM5 的空调。',
   withinBudget:'每月比预算少 {amount}',overBudget:'每月超出预算 {amount}',buildToCompare:'先建立配套以比较预算。',
   addFirst:'请先加入产品再生成客户链接。',linkCopied:'客户链接已复制',linkCopiedFallback:'短链接服务暂不可用，已复制完整链接',shortLinkUnavailable:'此配套链接暂不可用，请向 Jason 索取新链接。',copyLinkPrompt:'复制此客户链接',packageCleared:'配套已清空',
   copyDone:'文案已复制',copyFail:'复制此文案',packageMsgTitle:'✨ *您的 LG Subscribe 精选配套*',packageMsgItemPay:'月费',packageMsgSchedule:'💳 *配套每月付款详情：*',packageMsgSavings:'🎉 *总共节省*',packageMsgLink:'🔗 *查看产品图片与配套详情：*',packageMsgCTA:'有兴趣？欢迎 WhatsApp Jason：011-5972 6619 😊',packageMsgNote:'价格与促销资格以最终确认为准。须符合条款与条件。',packageMsgCopied:'配套文案已复制',packageMsgCopyPrompt:'复制此配套文案',waIntro:'Hi Jason，我对以下 LG Subscribe 配套有兴趣：',estimateNow:'目前预计',
@@ -187,7 +191,7 @@ zh:{
   svcLaundryRV6:'每6个月上门服务一次',svcLaundryRegularDetail:'每6个月上门服务一次（每年2次）',svcLaundryCombinedDetail:'每6个月寄送自助保养套件 + 每12个月上门服务',svcRV:'定期上门服务',svcRV1:'每12个月上门服务一次',svcRV2:'每6个月上门服务一次',svcRV2Y:'每24个月上门服务一次',svcSS:'自行保养',svcCM:'组合保养',svcSub:'订阅方案',
   copyHeadline:'✨ LG Subscribe — {name}',copyModel:'型号：{code}',copyPlan:'{years} 年方案 · {service}',copyNormal:'原价：{price}/月',
   copyHalf9:'🔥 首9个月享有50%折扣：{promo}/月\n第 10–{end} 个月：{normal}/月',
-  copyCombo:'🎁 RM10 OFF 组合优惠：{promo}/月\n*至少 2 台产品（相同或不同型号）都选择 RM10 OFF combo 后才生效。',
+  copyCombo:'🎁 RM10 OFF 组合优惠：{promo}/月\n*至少两台组合产品，含减 RM5 的空调。',
   copyStandard:'💳 月费：{normal}/月',copyOctober:'🎉 可享 10 月 / Evergreen 优惠。当前优惠价格由 Jason 确认。',
   copyPackageIncludes:'配套包括：',copyDelivery:'🚚 免费送货及基本安装',copyServiceLine:'🛠️ 服务：{service}',copyCmKit:'✅️ 每6个月免费配送自助保养套件',copyCmVisit:'✅️ 每12个月上门服务一次',copyWpFilter:'✅️ 每6个月配送更换滤芯',svcWaterRegularDetail:'每6个月上门服务一次',svcWaterSelfDetail:'每6个月配送滤芯供客户自行更换',svcWaterCombinedDetail:'每6个月配送更换滤芯 + 每12个月上门服务一次',svcAirRegularDetail:'每12个月上门服务一次',svcAirSelfDetail:'每12个月配送滤网供客户自行更换',copyCTA:'要我帮你选择适合的配套吗？😊\nWhatsApp Jason：011-5972 6619',
   combo_setA_name:'凉爽 + 保鲜',combo_setA_desc:'1.0HP 空调 + 493L 冰箱',combo_setB_name:'保鲜 + 洗衣',combo_setB_desc:'493L 冰箱 + 12kg 洗衣机',combo_setC_name:'凉爽 + 洗衣',combo_setC_desc:'1.0HP 空调 + 12kg 洗衣机',combo_setD_name:'全屋三件套',combo_setD_desc:'空调 + 冰箱 + 洗衣机',combo_setE_name:'洗衣双组合',combo_setE_desc:'12kg 洗衣机 + 10kg 烘干机'
@@ -251,7 +255,8 @@ function promoPrice(product,plan,promoId,month,{comboActive=true,pairActive=true
     m=p.roundUp?Math.ceil(unitPrice):Math.round(unitPrice);
   }
   if(p.type==='fixed'&&within){
-    if(['tv15nov','rac15nov','wavePair'].includes(p.id)&&!specialComboActive)return m;
+    if(p.id==='wave')return Math.max(0,m-p.value-(specialComboActive?10:0));
+    if(['tv15nov','rac15nov'].includes(p.id)&&!specialComboActive)return m;
     if(p.id==='combo10'&&!comboActive)return m;
     if(p.id==='airpair15'&&!pairActive)return m;
     m=Math.max(0,m-(Number(p.value)||0));
@@ -426,7 +431,7 @@ function renderComboRefine(){
 function updateComboRefineSummary(){
   const comboCount=comboUnitCount(comboDraft);
   const combinedComboCount=comboUnitCount(cart)+comboCount;
-  const err=comboCount>0&&combinedComboCount<2?tr('comboNeed2'):'';
+  const err=comboDraft.some(x=>x.promo==="combo10")&&combinedComboCount<2?tr('comboNeed2'):'';
   $('comboRefineError').textContent=err;
   $('comboRefineError').classList.toggle('show',!!err);
   const total=comboDraft.reduce((a,x)=>a+comboDraftMonthly(x,1),0);
@@ -436,7 +441,7 @@ function updateComboRefineSummary(){
 function addRefinedCombo(){
   if(!activeComboPreset||!comboDraft.length)return;
   const draftComboCount=comboUnitCount(comboDraft);
-  if(draftComboCount>0&&comboUnitCount(cart)+draftComboCount<2){updateComboRefineSummary();return;}
+  if(comboDraft.some(x=>x.promo==="combo10")&&comboUnitCount(cart)+draftComboCount<2){updateComboRefineSummary();return;}
   const seed=Date.now();
   cart.push(...comboDraft.map((d,i)=>({key:seed+i+Math.random(),product:d.product,plan:{...comboPlanFor(d)},promo:d.promo,qty:1})));
   const name=comboName(activeComboPreset);
@@ -616,7 +621,7 @@ function renderSelectionPreview(){
   const item=selectedPackageItem(activeProduct,chosenPlan,chosenPromo,qty);
   const context=[...cart,item];
   const promo=promoObj(item.product,item.promo,item.plan);
-  const inactive=(item.promo==='combo10'&&comboUnitCount(context)<2)||!specialComboEligible(item,context)||(item.promo==='airpair15'&&!pairPromoEligible(item,context));
+  const inactive=(item.promo==='combo10'&&comboUnitCount(context)<2)||(item.promo!=='wave'&&!specialComboEligible(item,context))||(item.promo==='airpair15'&&!pairPromoEligible(item,context));
   const rows=item.plan.outright
     ?'<div class="selection-price-row"><span>'+esc(tr('oneTime'))+'</span><strong>'+money((Number(item.plan.upfront)||0)*qty)+'</strong></div>'
     :packagePricePeriods(month=>monthlyFor(item,month,context),planMonths(item.plan)).map(period=>'<div class="selection-price-row"><span>'+esc(paymentMonthRange(period.start,period.end))+'</span><strong>'+esc(period.price)+'/'+esc(tr('month'))+'</strong></div>').join('');
@@ -627,11 +632,18 @@ function renderSelectionPreview(){
     '<div class="selection-prices">'+rows+'</div>';
 }
 
+function isWave(item){
+  return item.promo==='wave'&&promoObj(item.product,'wave',item.plan||comboPlanFor(item)).id==='wave';
+}
+function waveLabel(items){
+  return (specialComboEligible({promo:'wave'},items)?'RM5 OFF + RM10 OFF combo = RM15 OFF':'RM5 OFF')+' · '+(currentLang==='zh'?'每月':currentLang==='en'?'full term':'sepanjang pelan');
+}
 function specialComboEligible(item,items){
-  if(!['tv15nov','rac15nov','wavePair'].includes(item.promo))return true;
+  if(item.promo==='wave')return items.reduce((n,x)=>n+(x.plan?.outright?0:Number(x.qty)||1),0)>=2;
+  if(!['tv15nov','rac15nov'].includes(item.promo))return true;
   return items.reduce((n,x)=>n+(x.promo===item.promo&&!x.plan?.outright&&promoObj(x.product,x.promo,x.plan).id===item.promo?Number(x.qty)||1:0),0)>=2;
 }
-function comboUnitCount(items){return items.reduce((total,item)=>total+((item.promo==='combo10'||(item.product?.id==='tv-stanbyme2max'&&item.promo==='stanbyLaunch119'&&promoIsLive({validFrom:'2026-12-10'})))&&!item.plan?.outright?Math.max(1,Math.floor(Number(item.qty)||1)):0),0);}
+function comboUnitCount(items){return items.reduce((total,item)=>total+((isWave(item)||item.promo==='combo10'||(item.product?.id==='tv-stanbyme2max'&&item.promo==='stanbyLaunch119'&&promoIsLive({validFrom:'2026-12-10'})))&&!item.plan?.outright?Math.max(1,Math.floor(Number(item.qty)||1)):0),0);}
 function comboCartUnitCount(){return comboUnitCount(cart);}
 function comboEligible(){return comboCartUnitCount()>=2;}
 function pairPromoEligible(item,items=cart){
@@ -641,6 +653,7 @@ function pairPromoEligible(item,items=cart){
 }
 function promoLabelFor(item){
   const p=promoObj(item.product,item.promo,item.plan);let label=promoLabel(p);
+  if(isWave(item))return waveLabel(cart);
   if(!specialComboEligible(item,cart))label+=' — '+(currentLang==='zh'?'需2台符合条件的同类产品':currentLang==='en'?'needs 2 eligible units in the same category':'perlu 2 unit layak dalam kategori sama');
   if(item.promo==='combo10'&&!comboEligible())label+=' — '+tr('comboInactive');
   if(comboEligible()&&isArtcoolWasherCombo(item,cart))label+=(currentLang==='zh'?' + 自动减RM5':currentLang==='en'?' + RM5 automatic ARTCOOL bonus':' + tambahan RM5 automatik');
@@ -879,7 +892,7 @@ function selectedCopywriting(){
   const price=(x,month)=>x.plan.outright?(month===1?(Number(x.plan.upfront)||0)*x.qty:0):
     promoPrice(x.product,x.plan,x.promo,month,{comboActive:comboUnitCount(context)>=2,pairActive:true,specialComboActive:specialComboEligible(x,context),artcoolWasherBonus:isArtcoolWasherCombo(x,context)})*x.qty;
   const promo=promoObj(activeProduct,chosenPromo,chosenPlan);
-  let text=packageCopywriting([item],price,x=>promoLabel(promoObj(x.product,x.promo,x.plan)),false);
+  let text=packageCopywriting([item],price,x=>isWave(x)?waveLabel(context):promoLabel(promoObj(x.product,x.promo,x.plan)),false);
   if(['combo10','existing10','airpair15','tv15nov','rac15nov'].includes(promo.id))text+='\n\n'+promoDescription(promo);
   if(isArtcoolWasherCombo(item,context))text+='\n'+artcoolBonusText();
   return text;
@@ -932,7 +945,7 @@ function renderCart(){
   renderSchedule();budgetCheck();syncUrl(false);
 }
 function paymentMonthRange(start,end){return currentLang==='zh'?'第'+start+(end>start?'至第'+end:'')+'个月':tr('monthWord')+' '+start+(end>start?'–'+end:'');}
-function renderSchedule(){const units=totalUnits(),maxMonths=Math.max(...cart.map(x=>planMonths(x.plan))),cuts=new Set([1,maxMonths+1]);cart.forEach(x=>{const p=promoObj(x.product,x.promo,x.plan);if(p.months)cuts.add(Number(p.months)+1);cuts.add(planMonths(x.plan)+1);});const pts=[...cuts].filter(n=>n>=1&&n<=maxMonths+1).sort((a,b)=>a-b);let rows=[],total=0,standard=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1]-1;if(a>b)continue;const m=cart.reduce((s,x)=>a<=planMonths(x.plan)?s+monthlyFor(x,a):s,0),normal=cart.reduce((s,x)=>a<=planMonths(x.plan)?s+(Number(x.plan.monthly)||0)*x.qty:s,0),months=b-a+1;total+=m*months;standard+=normal*months;rows.push('<div class="schedule-row"><span class="schedule-period">'+esc(paymentMonthRange(a,b))+'</span><div class="schedule-pricing'+(m<normal?' is-discounted':'')+'">'+(m<normal?'<del class="schedule-price-old">'+money(normal)+'/'+esc(tr('month'))+'</del>':'')+'<b>'+money(m)+'/'+esc(tr('month'))+'</b></div></div>');}$('scheduleRows').innerHTML=rows.join('')+(comboCartUnitCount()===1?'<div class="schedule-row combo-warning"><span>RM10 OFF combo</span><b>'+esc(tr('notActiveAdd'))+'</b></div>':'');$('saving').textContent=money(Math.max(0,standard-total));$('contractTotal').textContent=money(total);}
+function renderSchedule(){const units=totalUnits(),maxMonths=Math.max(...cart.map(x=>planMonths(x.plan))),cuts=new Set([1,maxMonths+1]);cart.forEach(x=>{const p=promoObj(x.product,x.promo,x.plan);if(p.months)cuts.add(Number(p.months)+1);cuts.add(planMonths(x.plan)+1);});const pts=[...cuts].filter(n=>n>=1&&n<=maxMonths+1).sort((a,b)=>a-b);let rows=[],total=0,standard=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1]-1;if(a>b)continue;const m=cart.reduce((s,x)=>a<=planMonths(x.plan)?s+monthlyFor(x,a):s,0),normal=cart.reduce((s,x)=>a<=planMonths(x.plan)?s+(Number(x.plan.monthly)||0)*x.qty:s,0),months=b-a+1;total+=m*months;standard+=normal*months;rows.push('<div class="schedule-row"><span class="schedule-period">'+esc(paymentMonthRange(a,b))+'</span><div class="schedule-pricing'+(m<normal?' is-discounted':'')+'">'+(m<normal?'<del class="schedule-price-old">'+money(normal)+'/'+esc(tr('month'))+'</del>':'')+'<b>'+money(m)+'/'+esc(tr('month'))+'</b></div></div>');}$('scheduleRows').innerHTML=rows.join('')+(comboCartUnitCount()===1&&cart.some(x=>x.promo==="combo10")?'<div class="schedule-row combo-warning"><span>RM10 OFF combo</span><b>'+esc(tr('notActiveAdd'))+'</b></div>':'');$('saving').textContent=money(Math.max(0,standard-total));$('contractTotal').textContent=money(total);}
 function budgetCheck(){const budget=Number($('budget')?.value)||0,cur=Number($('currentMonthly')?.textContent.replace(/[^\d.]/g,''))||0,e=$('budgetResult');if(!cart.length){e.textContent=tr('buildToCompare');e.className='budget-result';return;}if(cur<=budget){e.textContent=tr('withinBudget',{amount:money(budget-cur)});e.className='budget-result ok';}else{e.textContent=tr('overBudget',{amount:money(cur-budget)});e.className='budget-result over';}}
 // Retrieves only product submission status (no warehouse balances or stock quantities).
 async function loadSubmissionStatuses(){
@@ -1034,7 +1047,7 @@ async function loadFromUrl(){
       const plans=allPlans(p);const exact=plans.find(pl=>Number(pl.years)===Number(x.years)&&pl.service===x.service&&Number(pl.monthly||0)===Number(x.monthly||0)&&Number(pl.upfront||0)===Number(x.upfront||0));
       const plan=exact||plans[x.plan]||plans[0];if(!plan)return null;
       const requestedPromo=!revised&&x.promo==='half12' && p.defaultPromoId==='half9' ? 'half9' : x.promo;
-      return {key:Date.now()+Math.random(),product:p,plan:{...plan},promo:livePromos(p,plan).some(z=>z.id===requestedPromo)?requestedPromo:'standard',qty:Math.max(1,Math.min(9,Number(x.qty)||1))};
+      return {key:Date.now()+Math.random(),product:p,plan:{...plan},promo:['wavePair','combo10'].includes(requestedPromo)&&promoObj(p,'wave',plan).id==='wave'?'wave':promoObj(p,requestedPromo,plan).id,qty:Math.max(1,Math.min(9,Number(x.qty)||1))};
     }).filter(Boolean);
   }catch(e){
     console.warn('Unable to load customer quotation link',e);
@@ -1165,7 +1178,7 @@ async function wa(){
   // Reserve the popup in the click handler before the asynchronous short-link lookup.
   const popup=window.open('about:blank','_blank');
   const lines=[tr('waIntro')];
-  cart.forEach(x=>lines.push('• '+x.qty+'x '+x.product.code+' — '+x.plan.years+(currentLang==='zh'?'年':'Y')+' '+serviceLabel(x.plan.service)+' — '+promoLabel(promoObj(x.product,x.promo,x.plan))));
+  cart.forEach(x=>lines.push('• '+x.qty+'x '+x.product.code+' — '+x.plan.years+(currentLang==='zh'?'年':'Y')+' '+serviceLabel(x.plan.service)+' — '+promoLabelFor(x)));
   const link=cart.length?(await customerShareUrl()).url:location.href;
   lines.push(tr('estimateNow')+': '+$('currentMonthly').textContent+'/'+tr('month'),link);
   const target='https://wa.me/601159726619?text='+encodeURIComponent(lines.join('\n'));
